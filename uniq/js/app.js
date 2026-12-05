@@ -710,12 +710,12 @@
     toolbar.appendChild(search);
     if (filter !== 'pentest') {
       var fbox = el('div', { class: 'filters' });
-      ['all', 'chat', 'agent', 'pentest'].forEach(function (f) {
-        fbox.appendChild(el('button', { 'aria-pressed': String((listFilter || 'all') === f), text: cap(f), onclick: function () { listFilter = f; screenChats(); } }));
+      ['all', 'chat', 'agent'].forEach(function (f) {
+        fbox.appendChild(el('button', { 'aria-pressed': String((listFilter || 'all') === f), text: cap(f), onclick: function () { listFilter = f; state.settings.lastChatFilter = f; S.save(); screenChats(); } }));
       });
       toolbar.appendChild(fbox);
     }
-    toolbar.appendChild(el('button', { class: 'btn primary', html: '+ New' + (filter === 'pentest' ? ' pentest' : ''), onclick: function () { location.hash = filter === 'pentest' ? '#/pentest/new' : '#/'; } }));
+    toolbar.appendChild(el('button', { class: 'btn primary', html: '+ New' + (filter === 'pentest' ? ' pentest' : ''), onclick: function () { location.hash = filter === 'pentest' ? '#/pentest/new' : '#/newchat'; } }));
     inner.appendChild(toolbar);
     var listWrap = el('div', { id: 'chat-list' });
     inner.appendChild(listWrap);
@@ -726,7 +726,7 @@
       var items = state.chats.filter(function (c) {
         if (filter === 'pentest') return c.kind === 'pentest';
         if (listFilter && listFilter !== 'all') return c.kind === listFilter;
-        return true;
+        return c.kind !== 'pentest'; // Chats never shows pentest sessions; those live under Pentest
       }).filter(function (c) {
         if (!q) return true;
         return (c.title + ' ' + c.messages.map(function (m) { return m.text || plain(m); }).join(' ')).toLowerCase().indexOf(q) !== -1;
@@ -1032,9 +1032,15 @@
   }
   function group(title) { var g = el('div', { class: 'set-group' }); g.appendChild(el('h2', { text: title })); return g; }
   function settingRow(title, sub, control) { return el('div', { class: 'set-row' }, [el('div', { class: 't' }, [el('b', { text: title }), el('small', { text: sub })]), control]); }
-  function toggleRow(title, sub, key, after) {
-    var sw = el('button', { class: 'switch' + (key === 'pcInUse' ? '' : ''), role: 'switch', 'aria-checked': String(!!state.settings[key]), 'aria-label': title });
-    sw.addEventListener('click', function () { state.settings[key] = !state.settings[key]; sw.setAttribute('aria-checked', String(state.settings[key])); S.save(); after && after(); });
+  function toggleRow(title, sub, key, after, danger) {
+    var sw = el('button', { class: 'switch' + (danger ? ' danger' : ''), role: 'switch', 'aria-checked': String(!!state.settings[key]), 'aria-label': title });
+    sw.addEventListener('click', function () {
+      state.settings[key] = !state.settings[key];
+      sw.setAttribute('aria-checked', String(state.settings[key]));
+      sw.classList.remove('pop'); void sw.offsetWidth; sw.classList.add('pop');
+      setTimeout(function () { sw.classList.remove('pop'); }, 460);
+      S.save(); after && after();
+    });
     return settingRow(title, sub, sw);
   }
   function sliderRow(title, sub, key, min, max, step, fmt, live) {
@@ -1118,6 +1124,7 @@
 
     var screen = 'home';
     if (h === '#/' || h === '') { homeScreenReset(); screen = 'home'; screenHome(); }
+    else if (h.indexOf('#/newchat') === 0) { homeKind = 'chat'; ensureContent(); location.replace('#/'); return; }
     else if (h.indexOf('#/chats') === 0) { screen = 'chats'; ensureContent(); screenChats(); }
     else if (h.indexOf('#/pentest/new') === 0) { var c = newChat('pentest'); location.replace('#/pentest/' + c.id); return; }
     else if (h.indexOf('#/pentest/') === 0) { screen = 'chat'; ensureContent(); var pc = activeChat(); if (pc) renderChat(pc); else notFound(); }
@@ -1243,6 +1250,7 @@
       WP.setAnimated(state.settings.animations);
     }
     S.on(function (ev) { if (ev === 'save-error') toast('Could not save — storage may be full.', { bad: true }); });
+    listFilter = state.settings.lastChatFilter || 'all';
     renderNav(); renderRecent(); wire();
     window.addEventListener('hashchange', route);
     route();

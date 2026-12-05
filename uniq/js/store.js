@@ -148,7 +148,7 @@
       sound: true,
       allowAlways: [],
       never: null, // null = the built-in list
-      settings: { wallpaper: 0.5, animations: true, autoSwitch: true, pcInUse: false, spilloverGB: 3, think: false, rightPanel: false, learn: false },
+      settings: { wallpaper: 0.5, animations: true, autoSwitch: true, pcInUse: false, spilloverGB: 3, think: false, rightPanel: false, learn: false, lastChatFilter: 'all' },
       chats: chats,
       memory: memory,
       files: files
