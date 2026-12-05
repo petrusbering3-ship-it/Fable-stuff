@@ -402,27 +402,16 @@ a.chip:hover, button.chip:hover { color: var(--text); border-color: #666; cursor
 .set-row .t { flex: 1; min-width: 0; }
 .set-row .t b { font-weight: 500; display: block; }
 .set-row .t small { color: var(--muted); display: block; }
-/* ---- switch: colour sweeps in behind the knob, knob squashes as it travels, ring bursts out ---- */
-.switch { position: relative; width: 46px; height: 26px; border-radius: 999px; background: #222; border: 1px solid #3a3a3a; cursor: pointer; flex: none; padding: 0; transition: border-color .3s var(--ease), box-shadow .3s var(--ease); }
-.switch::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); clip-path: inset(0 100% 0 0 round 999px); transition: clip-path .42s cubic-bezier(.65, 0, .35, 1); }
-.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #9a9a9a; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); translate: 0 0; transition: translate .42s cubic-bezier(.34, 1.56, .64, 1), background .3s; }
-.switch:hover { border-color: #666; }
-.switch:hover::after { background: #c4c4c4; }
-.switch:active::after { scale: 1.25 .9; }
-.switch[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 14px rgba(255, 255, 255, .18); }
-.switch[aria-checked="true"]::before { clip-path: inset(0 0 0 0 round 999px); }
-.switch[aria-checked="true"]::after { translate: 20px 0; background: #000; box-shadow: none; }
-.switch.danger::before { background: var(--danger); }
+/* ---- switch: real child elements (no pseudo-elements), animated from JS with element.animate() ---- */
+.switch { position: relative; width: 46px; height: 26px; border-radius: 999px; background: #222; border: 1px solid #444; cursor: pointer; flex: none; padding: 0; overflow: hidden; transition: border-color .3s, box-shadow .3s; }
+.switch .sw-fill { position: absolute; inset: 0; border-radius: inherit; background: #fff; transform-origin: left center; transform: scaleX(0); }
+.switch .sw-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #9a9a9a; box-shadow: 0 1px 3px rgba(0,0,0,.6); transform: translateX(0); }
+.switch:hover { border-color: #777; }
+.switch[aria-checked="true"] { border-color: #fff; box-shadow: 0 0 14px rgba(255,255,255,.2); }
+.switch[aria-checked="true"] .sw-fill { transform: scaleX(1); }
+.switch[aria-checked="true"] .sw-knob { transform: translateX(20px); background: #000; box-shadow: none; }
+.switch.danger .sw-fill { background: var(--danger); }
 .switch.danger[aria-checked="true"] { border-color: var(--danger); box-shadow: 0 0 14px var(--danger-soft); }
-/* played on every click (class added by app.js) */
-.switch.pop::after { animation: knobsquash .46s var(--ease); }
-.switch.pop[aria-checked="true"] { animation: ringburst .6s ease-out; }
-.switch.pop[aria-checked="false"] { animation: ringfade .45s ease-out; }
-.switch.danger.pop[aria-checked="true"] { animation: ringburst-danger .6s ease-out; }
-@keyframes knobsquash { 0% { scale: 1 1; } 30% { scale: 1.55 .72; } 60% { scale: .88 1.12; } 80% { scale: 1.06 .95; } 100% { scale: 1 1; } }
-@keyframes ringburst { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); } 100% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0), 0 0 14px rgba(255, 255, 255, .18); } }
-@keyframes ringburst-danger { 0% { box-shadow: 0 0 0 0 rgba(255, 82, 82, .6); } 100% { box-shadow: 0 0 0 12px rgba(255, 82, 82, 0); } }
-@keyframes ringfade { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .25); } 100% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); } }
 .set-row.flash { animation: rowflash .6s ease-out; }
 @keyframes rowflash { 0% { background: rgba(255, 255, 255, .07); } 100% { background: transparent; } }
 .set-row.flash.off { animation-name: rowflash-off; }
@@ -529,6 +518,5 @@ body.no-anim *:not(.switch):not(.switch-state):not(.set-row) { transition-durati
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   /* the on/off toggle is a deliberate, requested animation — keep it even here */
-  .switch, .switch::before, .switch::after { transition-duration: .42s !important; }
-  .switch.pop, .switch.pop::after, .set-row.flash, .switch-state.flip { animation-duration: .5s !important; animation-iteration-count: 1 !important; }
+  .set-row.flash, .switch-state.flip { animation-duration: .5s !important; animation-iteration-count: 1 !important; }
 }

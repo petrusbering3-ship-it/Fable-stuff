@@ -974,7 +974,7 @@
     var ms = el('div', { class: 'machines' });
     [{ n: 'pc', d: 'i5-10400F · RTX 2060 · 16 GB', pct: 72 }, { n: 'box', d: 'Debian · RAM donor', pct: 61 }, { n: 'laptop', d: 'Debian · RAM donor', pct: 44 }, { n: 'control laptop', d: 'Windows · runs this app', pct: 18 }].forEach(function (m, i) {
       var st = i === 0 && state.settings.pcInUse ? 'gaming' : i === 3 ? 'online' : 'online';
-      ms.appendChild(el('div', { class: 'machine' }, [
+      ms.appendChild(el('div', { class: 'machine', id: i === 0 ? 'machine-pc' : null }, [
         el('b', {}, [el('span', { class: 'mdot ' + st }), m.n]),
         el('small', { text: m.d }),
         el('small', { text: st === 'gaming' ? 'Gaming — out of the pool' : (m.pct + '% RAM used') }),
@@ -983,7 +983,15 @@
     });
     g1.appendChild(ms);
     g1.appendChild(settingRow('Model in use', 'Big model when the PC is free, small model when it\'s gaming.', el('span', { class: 'badge on', id: 'active-model', text: activeModel().name })));
-    g1.appendChild(toggleRow('PC is gaming now', 'Simulate the PC leaving the pool. The app auto-switches to the small model.', 'pcInUse', function () { renderStatusbar(); $('#active-model').textContent = activeModel().name; screenSettings(); }));
+    g1.appendChild(toggleRow('PC is gaming now', 'Simulate the PC leaving the pool. The app auto-switches to the small model.', 'pcInUse', function () {
+      // update the pc card in place; re-rendering the page would kill the switch animation
+      renderStatusbar(); $('#active-model').textContent = activeModel().name;
+      var card = $('#machine-pc'); if (card) {
+        var g = state.settings.pcInUse;
+        card.querySelector('.mdot').className = 'mdot ' + (g ? 'gaming' : 'online');
+        card.querySelectorAll('small')[1].textContent = g ? 'Gaming — out of the pool' : '72% RAM used';
+      }
+    }));
     g1.appendChild(toggleRow('Auto-switch model', 'Drop to the small model when the PC is busy, back to the big one when it\'s free.', 'autoSwitch', function () { $('#active-model').textContent = activeModel().name; }));
     g1.appendChild(sliderRow('SSD spillover', 'Last-resort swap if the model doesn\'t fit in RAM.', 'spilloverGB', 0, 8, 1, function (v) { return v + ' GB'; }));
     inner.appendChild(g1);
@@ -1034,20 +1042,40 @@
   }
   function group(title) { var g = el('div', { class: 'set-group' }); g.appendChild(el('h2', { text: title })); return g; }
   function settingRow(title, sub, control) { return el('div', { class: 'set-row' }, [el('div', { class: 't' }, [el('b', { text: title }), el('small', { text: sub })]), control]); }
+  // Settings switch. Animated with element.animate() on real child elements, so it
+  // plays in every browser/webview and ignores the OS "reduce motion" setting.
+  function animateSwitch(sw, on) {
+    if (!sw.animate) return;
+    var knob = sw.querySelector('.sw-knob'), fill = sw.querySelector('.sw-fill');
+    var a = on ? 0 : 20, b = on ? 20 : 0, d = b - a;
+    var ease = 'cubic-bezier(.34,1.56,.64,1)';
+    knob.animate([
+      { transform: 'translateX(' + a + 'px) scale(1,1)' },
+      { transform: 'translateX(' + (a + d * .35) + 'px) scale(1.6,.7)', offset: .3 },
+      { transform: 'translateX(' + (b + (on ? 3 : -3)) + 'px) scale(.85,1.15)', offset: .65 },
+      { transform: 'translateX(' + b + 'px) scale(1.05,.95)', offset: .82 },
+      { transform: 'translateX(' + b + 'px) scale(1,1)' }
+    ], { duration: 520, easing: 'ease-out' });
+    fill.animate([{ transform: 'scaleX(' + (on ? 0 : 1) + ')' }, { transform: 'scaleX(' + (on ? 1 : 0) + ')' }], { duration: 420, easing: 'cubic-bezier(.65,0,.35,1)' });
+    var col = sw.classList.contains('danger') ? '255,82,82' : '255,255,255';
+    sw.animate([{ boxShadow: '0 0 0 0 rgba(' + col + ',' + (on ? .7 : .3) + ')' }, { boxShadow: '0 0 0 ' + (on ? 14 : 8) + 'px rgba(' + col + ',0)' }], { duration: 650, easing: 'ease-out' });
+    sw.animate([{ transform: 'scale(1)' }, { transform: 'scale(.9)', offset: .25 }, { transform: 'scale(1.06)', offset: .6 }, { transform: 'scale(1)' }], { duration: 450, easing: ease });
+    var row = sw.closest('.set-row');
+    if (row) row.animate([{ background: 'rgba(255,255,255,' + (on ? .09 : .04) + ')' }, { background: 'rgba(255,255,255,0)' }], { duration: 700, easing: 'ease-out' });
+    var lab = row && row.querySelector('.switch-state');
+    if (lab) lab.animate([{ opacity: 0, transform: 'translateY(10px) scale(.7)' }, { opacity: 1, transform: 'translateY(-3px) scale(1.15)', offset: .6 }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'ease-out' });
+  }
   function toggleRow(title, sub, key, after, danger) {
-    var sw = el('button', { class: 'switch' + (danger ? ' danger' : ''), role: 'switch', 'aria-checked': String(!!state.settings[key]), 'aria-label': title });
+    var sw = el('button', { class: 'switch' + (danger ? ' danger' : ''), role: 'switch', 'aria-checked': String(!!state.settings[key]), 'aria-label': title }, [
+      el('span', { class: 'sw-fill', 'aria-hidden': 'true' }), el('span', { class: 'sw-knob', 'aria-hidden': 'true' })]);
+    var state_ = el('span', { class: 'switch-state', 'aria-hidden': 'true', text: state.settings[key] ? 'On' : 'Off' });
     sw.addEventListener('click', function () {
       state.settings[key] = !state.settings[key];
       sw.setAttribute('aria-checked', String(state.settings[key]));
       state_.textContent = state.settings[key] ? 'On' : 'Off';
-      state_.classList.remove('flip'); void state_.offsetWidth; state_.classList.add('flip');
-      sw.classList.remove('pop'); void sw.offsetWidth; sw.classList.add('pop');
-      var row = sw.closest('.set-row');
-      if (row) { row.classList.remove('flash', 'off'); void row.offsetWidth; row.classList.add('flash'); if (!state.settings[key]) row.classList.add('off'); }
-      clearTimeout(sw._t); sw._t = setTimeout(function () { sw.classList.remove('pop'); row && row.classList.remove('flash', 'off'); }, 650);
+      animateSwitch(sw, state.settings[key]);
       S.save(); after && after();
     });
-    var state_ = el('span', { class: 'switch-state', 'aria-hidden': 'true', text: state.settings[key] ? 'On' : 'Off' });
     return settingRow(title, sub, el('div', { class: 'switch-wrap' }, [state_, sw]));
   }
   function applyAnimations() { document.body.classList.toggle('no-anim', !state.settings.animations); }
@@ -1076,7 +1104,7 @@
     sb.appendChild(el('button', { class: 'sb-btn', 'aria-label': 'Change mode', html: 'mode: <span class="mode-chip">' + cap(state.mode) + '</span>', onclick: function () { location.hash = '#/settings'; } }));
     var am = activeModel();
     sb.appendChild(el('span', { class: 'hide-sm', text: am.name + (am.note ? ' (' + am.note + ')' : '') }));
-    sb.appendChild(el('span', { style: 'color:var(--faint)', text: 'v0.5.0' }));
+    sb.appendChild(el('span', { style: 'color:var(--faint)', text: 'v0.5.2' }));
   }
 
   function renderNav() {
