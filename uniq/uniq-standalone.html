@@ -411,22 +411,31 @@ a.chip:hover, button.chip:hover { color: var(--text); border-color: #666; cursor
 .set-row .t { flex: 1; min-width: 0; }
 .set-row .t b { font-weight: 500; display: block; }
 .set-row .t small { color: var(--muted); display: block; }
-.switch { position: relative; width: 44px; height: 24px; border-radius: 999px; background: #2a2a2a; border: 1px solid #3a3a3a; cursor: pointer; flex: none; transition: background .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease); }
-.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #aaa; transition: transform .32s cubic-bezier(.34, 1.56, .64, 1), background .2s, width .18s var(--ease); }
-.switch:hover { border-color: #555; }
-.switch:active::after { width: 24px; }
-.switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.25); }
-.switch[aria-checked="true"]::after { transform: translateX(20px); background: #000; }
-.switch[aria-checked="true"]:active::after { transform: translateX(14px); }
-.switch.pop { animation: switchpop .4s var(--ease); }
-.switch.pop[aria-checked="true"] { animation: switchpop-on .45s var(--ease); }
-.switch.pop::after { animation: knobstretch .34s var(--ease); }
-@keyframes knobstretch { 0% { width: 18px; } 45% { width: 26px; } 100% { width: 18px; } }
-@keyframes switchpop { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } 40% { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.12); } 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } }
-@keyframes switchpop-on { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } 40% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.18); } 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } }
-.switch.danger[aria-checked="true"] { background: var(--danger); border-color: var(--danger); }
-.switch.danger.pop[aria-checked="true"] { animation: switchpop-danger .45s var(--ease); }
-@keyframes switchpop-danger { 0% { box-shadow: 0 0 0 0 rgba(255, 82, 82, 0); } 40% { box-shadow: 0 0 0 6px var(--danger-soft); } 100% { box-shadow: 0 0 0 0 rgba(255, 82, 82, 0); } }
+/* ---- switch: colour sweeps in behind the knob, knob squashes as it travels, ring bursts out ---- */
+.switch { position: relative; width: 46px; height: 26px; border-radius: 999px; background: #222; border: 1px solid #3a3a3a; cursor: pointer; flex: none; padding: 0; transition: border-color .3s var(--ease), box-shadow .3s var(--ease); }
+.switch::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); clip-path: inset(0 100% 0 0 round 999px); transition: clip-path .42s cubic-bezier(.65, 0, .35, 1); }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #9a9a9a; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); translate: 0 0; transition: translate .42s cubic-bezier(.34, 1.56, .64, 1), background .3s; }
+.switch:hover { border-color: #666; }
+.switch:hover::after { background: #c4c4c4; }
+.switch:active::after { scale: 1.25 .9; }
+.switch[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 14px rgba(255, 255, 255, .18); }
+.switch[aria-checked="true"]::before { clip-path: inset(0 0 0 0 round 999px); }
+.switch[aria-checked="true"]::after { translate: 20px 0; background: #000; box-shadow: none; }
+.switch.danger::before { background: var(--danger); }
+.switch.danger[aria-checked="true"] { border-color: var(--danger); box-shadow: 0 0 14px var(--danger-soft); }
+/* played on every click (class added by app.js) */
+.switch.pop::after { animation: knobsquash .46s var(--ease); }
+.switch.pop[aria-checked="true"] { animation: ringburst .6s ease-out; }
+.switch.pop[aria-checked="false"] { animation: ringfade .45s ease-out; }
+.switch.danger.pop[aria-checked="true"] { animation: ringburst-danger .6s ease-out; }
+@keyframes knobsquash { 0% { scale: 1 1; } 30% { scale: 1.55 .72; } 60% { scale: .88 1.12; } 80% { scale: 1.06 .95; } 100% { scale: 1 1; } }
+@keyframes ringburst { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); } 100% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0), 0 0 14px rgba(255, 255, 255, .18); } }
+@keyframes ringburst-danger { 0% { box-shadow: 0 0 0 0 rgba(255, 82, 82, .6); } 100% { box-shadow: 0 0 0 12px rgba(255, 82, 82, 0); } }
+@keyframes ringfade { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .25); } 100% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); } }
+.set-row.flash { animation: rowflash .6s ease-out; }
+@keyframes rowflash { 0% { background: rgba(255, 255, 255, .07); } 100% { background: transparent; } }
+.set-row.flash.off { animation-name: rowflash-off; }
+@keyframes rowflash-off { 0% { background: rgba(255, 255, 255, .03); } 100% { background: transparent; } }
 input[type="range"] { accent-color: #fff; width: 160px; }
 .machines { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; padding: 14px 16px; }
 .machine { border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: 12px; background: rgba(0, 0, 0, .55); }
@@ -523,15 +532,14 @@ body[data-mode="bypass"] .mode-chip { background: var(--danger); border-color: v
 @keyframes stateflip { 0% { opacity: 0; transform: translateY(8px) scale(.8); } 60% { opacity: 1; transform: translateY(-2px) scale(1.08); } 100% { transform: none; } }
 .enter { animation: screenin .34s var(--ease) both; }
 @keyframes screenin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-body.no-anim .enter, body.no-anim .recent.swap a, body.no-anim .switch-state.flip { animation: none !important; }
-body.no-anim *:not(.switch):not(.switch-state) { transition-duration: 0s !important; }
+body.no-anim .enter, body.no-anim .recent.swap a { animation: none !important; }
+body.no-anim *:not(.switch):not(.switch-state):not(.set-row) { transition-duration: 0s !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   /* the on/off toggle is a deliberate, requested animation — keep it even here */
-  .switch { transition-duration: .25s !important; }
-  .switch::after { transition-duration: .34s !important; }
-  .switch.pop, .switch.pop::after { animation-duration: .5s !important; }
+  .switch, .switch::before, .switch::after { transition-duration: .42s !important; }
+  .switch.pop, .switch.pop::after, .set-row.flash, .switch-state.flip { animation-duration: .5s !important; animation-iteration-count: 1 !important; }
 }
 
 </style>
@@ -2739,7 +2747,9 @@ window.UNIQ_HANDS = {"cols": 240, "rows": 80, "rowsData": ["00000000000000000000
       state_.textContent = state.settings[key] ? 'On' : 'Off';
       state_.classList.remove('flip'); void state_.offsetWidth; state_.classList.add('flip');
       sw.classList.remove('pop'); void sw.offsetWidth; sw.classList.add('pop');
-      setTimeout(function () { sw.classList.remove('pop'); }, 460);
+      var row = sw.closest('.set-row');
+      if (row) { row.classList.remove('flash', 'off'); void row.offsetWidth; row.classList.add('flash'); if (!state.settings[key]) row.classList.add('off'); }
+      clearTimeout(sw._t); sw._t = setTimeout(function () { sw.classList.remove('pop'); row && row.classList.remove('flash', 'off'); }, 650);
       S.save(); after && after();
     });
     var state_ = el('span', { class: 'switch-state', 'aria-hidden': 'true', text: state.settings[key] ? 'On' : 'Off' });

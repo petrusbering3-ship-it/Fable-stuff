@@ -1042,7 +1042,9 @@
       state_.textContent = state.settings[key] ? 'On' : 'Off';
       state_.classList.remove('flip'); void state_.offsetWidth; state_.classList.add('flip');
       sw.classList.remove('pop'); void sw.offsetWidth; sw.classList.add('pop');
-      setTimeout(function () { sw.classList.remove('pop'); }, 460);
+      var row = sw.closest('.set-row');
+      if (row) { row.classList.remove('flash', 'off'); void row.offsetWidth; row.classList.add('flash'); if (!state.settings[key]) row.classList.add('off'); }
+      clearTimeout(sw._t); sw._t = setTimeout(function () { sw.classList.remove('pop'); row && row.classList.remove('flash', 'off'); }, 650);
       S.save(); after && after();
     });
     var state_ = el('span', { class: 'switch-state', 'aria-hidden': 'true', text: state.settings[key] ? 'On' : 'Off' });
