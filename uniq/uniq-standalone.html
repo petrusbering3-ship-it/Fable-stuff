@@ -420,6 +420,8 @@ a.chip:hover, button.chip:hover { color: var(--text); border-color: #666; cursor
 .switch[aria-checked="true"]:active::after { transform: translateX(14px); }
 .switch.pop { animation: switchpop .4s var(--ease); }
 .switch.pop[aria-checked="true"] { animation: switchpop-on .45s var(--ease); }
+.switch.pop::after { animation: knobstretch .34s var(--ease); }
+@keyframes knobstretch { 0% { width: 18px; } 45% { width: 26px; } 100% { width: 18px; } }
 @keyframes switchpop { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } 40% { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.12); } 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } }
 @keyframes switchpop-on { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } 40% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.18); } 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } }
 .switch.danger[aria-checked="true"] { background: var(--danger); border-color: var(--danger); }
@@ -507,6 +509,10 @@ body[data-mode="bypass"] .mode-chip { background: var(--danger); border-color: v
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  /* the on/off toggle is a deliberate, requested animation — keep it even here */
+  .switch { transition-duration: .25s !important; }
+  .switch::after { transition-duration: .34s !important; }
+  .switch.pop, .switch.pop::after { animation-duration: .5s !important; }
 }
 
 </style>
