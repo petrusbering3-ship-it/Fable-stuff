@@ -664,10 +664,12 @@
     var content = clear($('#content'));
     var home = el('div', { class: 'home' });
     home.appendChild(el('h1', { class: 'wordmark', id: 'wordmark', text: 'uniq' }));
-    home.appendChild(el('p', { class: 'tagline', text: 'Tell me the task. I plan it, run it on your own machines, and ask before anything risky. Nothing leaves the house.' }));
+    home.appendChild(el('p', { class: 'tagline', text: homeKind === 'pentest'
+      ? 'New pentest. Name a target you are allowed to test, I keep every command inside that scope and ask before anything loud.'
+      : 'Tell me the task. I plan it, run it on your own machines, and ask before anything risky. Nothing leaves the house.' }));
     var kinds = el('div', { class: 'kind-switch', role: 'group', 'aria-label': 'Session type' });
     [['chat', 'Chat'], ['agent', 'Agent'], ['pentest', 'Pentest']].forEach(function (k) {
-      kinds.appendChild(el('button', { 'aria-pressed': String(homeKind === k[0]), text: k[1], onclick: function () { homeKind = k[0]; screenHome(); buildCurrentComposer(); } }));
+      kinds.appendChild(el('button', { 'aria-pressed': String(homeKind === k[0]), text: k[1], onclick: function () { homeKind = k[0]; setCategory(k[0] === 'pentest' ? 'pentest' : 'chats'); screenHome(); buildCurrentComposer(); highlightNav(); } }));
     });
     home.appendChild(kinds);
     var suggest = el('div', { class: 'suggest' });
@@ -1017,7 +1019,7 @@
     // appearance
     var g3 = group('Appearance');
     g3.appendChild(sliderRow('Wallpaper brightness', 'The ASCII hands behind the app.', 'wallpaper', 0, 1, 0.05, function (v) { return Math.round(v * 100) + '%'; }, function (v) { var wp = $('#wallpaper'); if (wp) wp.style.opacity = 0.25 + v * 0.75; }));
-    g3.appendChild(toggleRow('Animations', 'Wallpaper spark and motion. Turn off to save battery.', 'animations', function () { WP && WP.setAnimated(state.settings.animations); }));
+    g3.appendChild(toggleRow('Animations', 'Screen transitions, list slides and the wallpaper spark. Turn off to save battery.', 'animations', function () { WP && WP.setAnimated(state.settings.animations); applyAnimations(); }));
     inner.appendChild(g3);
 
     // data
@@ -1037,12 +1039,16 @@
     sw.addEventListener('click', function () {
       state.settings[key] = !state.settings[key];
       sw.setAttribute('aria-checked', String(state.settings[key]));
+      state_.textContent = state.settings[key] ? 'On' : 'Off';
+      state_.classList.remove('flip'); void state_.offsetWidth; state_.classList.add('flip');
       sw.classList.remove('pop'); void sw.offsetWidth; sw.classList.add('pop');
       setTimeout(function () { sw.classList.remove('pop'); }, 460);
       S.save(); after && after();
     });
-    return settingRow(title, sub, sw);
+    var state_ = el('span', { class: 'switch-state', 'aria-hidden': 'true', text: state.settings[key] ? 'On' : 'Off' });
+    return settingRow(title, sub, el('div', { class: 'switch-wrap' }, [state_, sw]));
   }
+  function applyAnimations() { document.body.classList.toggle('no-anim', !state.settings.animations); }
   function sliderRow(title, sub, key, min, max, step, fmt, live) {
     var val = el('span', { class: 'badge', text: fmt(state.settings[key]) });
     var r = el('input', { type: 'range', min: min, max: max, step: step, value: state.settings[key], 'aria-label': title });
@@ -1075,33 +1081,59 @@
     var nav = clear($('#nav'));
     nav.appendChild(el('a', { class: 'nav-item new', href: '#/', html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> New session', }));
     nav.lastChild.appendChild(el('span', { class: 'kbd', text: 'N' }));
-    [['#/chats', 'Chats', '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'],
+    // Chats and Pentest are the two categories: each opens a new session of its
+    // kind and switches the sidebar list to only that kind.
+    [['#/new/chat', 'Chats', '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', 'chats'],
+     ['#/new/pentest', 'Pentest', '<path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/>', 'pentest'],
      ['#/memory', 'Memory graph', '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="12" cy="17" r="2"/><path d="M7 7l4 9M17 8l-4 8"/>'],
-     ['#/files', 'Files', '<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/>'],
-     ['#/pentest', 'Pentest', '<path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/>']
+     ['#/files', 'Files', '<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/>']
     ].forEach(function (n) {
-      nav.appendChild(el('a', { class: 'nav-item', href: n[0], html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + n[2] + '</svg> ' + n[1] }));
+      var a = el('a', { class: 'nav-item', href: n[0], html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + n[2] + '</svg> ' + n[1] });
+      if (n[3]) a.dataset.category = n[3];
+      nav.appendChild(a);
     });
   }
-  function renderRecent() {
+  function category() { return state.settings.lastCategory === 'pentest' ? 'pentest' : 'chats'; }
+  function setCategory(cat) {
+    cat = cat === 'pentest' ? 'pentest' : 'chats';
+    if (state.settings.lastCategory === cat) return;
+    state.settings.lastCategory = cat;
+    S.save();
+    renderRecent(true);
+  }
+  function renderRecent(animate) {
+    var cat = category();
+    var label = $('.side-label');
+    if (label) label.textContent = cat === 'pentest' ? 'recent pentests' : 'recent chats';
     var box = clear($('#recent'));
-    state.chats.slice().sort(function (a, b) { return b.updated - a.updated; }).slice(0, 12).forEach(function (c) {
-      box.appendChild(el('a', { href: '#/' + (c.kind === 'pentest' ? 'pentest' : 'chat') + '/' + c.id }, [
+    var items = state.chats.filter(function (c) { return cat === 'pentest' ? c.kind === 'pentest' : c.kind !== 'pentest'; })
+      .sort(function (a, b) { return b.updated - a.updated; }).slice(0, 12);
+    items.forEach(function (c, i) {
+      var a = el('a', { href: '#/' + (c.kind === 'pentest' ? 'pentest' : 'chat') + '/' + c.id }, [
         el('span', { class: 'kind-glyph', text: c.kind === 'agent' ? '>' : c.kind === 'pentest' ? '#' : '~' }),
         el('span', { class: 't', text: c.title })
-      ]));
+      ]);
+      if (animate) a.style.animationDelay = (i * 35) + 'ms';
+      box.appendChild(a);
     });
+    if (!items.length) box.appendChild(el('div', { class: 'recent-empty', text: cat === 'pentest' ? 'No pentests yet.' : 'No chats yet.' }));
+    box.appendChild(el('a', { class: 'see-all', href: cat === 'pentest' ? '#/pentest' : '#/chats', text: 'See all ' + (cat === 'pentest' ? 'pentests' : 'chats') + ' →' }));
+    box.classList.remove('swap');
+    if (animate) { void box.offsetWidth; box.classList.add('swap'); }
+    highlightNav();
   }
   function highlightNav() {
-    var h = location.hash || '#/';
-    var base = '#/' + (h.split('/')[1] || '');
+    var h = (location.hash || '#/').split('?')[0];
+    var screen = document.body.dataset.screen;
+    var inCategory = ['home', 'chat', 'chats', 'pentest'].indexOf(screen) !== -1;
     [].forEach.call(document.querySelectorAll('#nav .nav-item, .side-foot .nav-item'), function (a) {
       var href = a.getAttribute('href');
       a.removeAttribute('aria-current');
-      if (href === h || (href !== '#/' && h.indexOf(href) === 0) || (href === '#/' && h === '#/')) a.setAttribute('aria-current', 'page');
-      if ((base === '#/chat' || base === '#/pentest') && href === '#/' + base.slice(2)) { /* handled below */ }
+      if (a.dataset.category) {
+        if (inCategory && a.dataset.category === category()) a.setAttribute('aria-current', 'page');
+      } else if (href !== '#/' && h.indexOf(href) === 0) a.setAttribute('aria-current', 'page');
     });
-    [].forEach.call(document.querySelectorAll('#recent a'), function (a) { a.removeAttribute('aria-current'); if (a.getAttribute('href') === h.split('?')[0]) a.setAttribute('aria-current', 'page'); });
+    [].forEach.call(document.querySelectorAll('#recent a'), function (a) { a.removeAttribute('aria-current'); if (a.getAttribute('href') === h) a.setAttribute('aria-current', 'page'); });
   }
 
   // =====================================================================
@@ -1124,18 +1156,22 @@
 
     var screen = 'home';
     if (h === '#/' || h === '') { homeScreenReset(); screen = 'home'; screenHome(); }
-    else if (h.indexOf('#/newchat') === 0) { homeKind = 'chat'; ensureContent(); location.replace('#/'); return; }
-    else if (h.indexOf('#/chats') === 0) { screen = 'chats'; ensureContent(); screenChats(); }
+    else if (h.indexOf('#/newchat') === 0 || h.indexOf('#/new/chat') === 0) { homeKind = 'chat'; setCategory('chats'); ensureContent(); location.replace('#/'); return; }
+    else if (h.indexOf('#/new/pentest') === 0) { homeKind = 'pentest'; setCategory('pentest'); ensureContent(); location.replace('#/'); return; }
+    else if (h.indexOf('#/chats') === 0) { screen = 'chats'; setCategory('chats'); ensureContent(); screenChats(); }
     else if (h.indexOf('#/pentest/new') === 0) { var c = newChat('pentest'); location.replace('#/pentest/' + c.id); return; }
-    else if (h.indexOf('#/pentest/') === 0) { screen = 'chat'; ensureContent(); var pc = activeChat(); if (pc) renderChat(pc); else notFound(); }
-    else if (h.indexOf('#/pentest') === 0) { screen = 'pentest'; ensureContent(); screenChats('pentest'); }
-    else if (h.indexOf('#/chat/') === 0) { screen = 'chat'; ensureContent(); var cc = activeChat(); if (cc) renderChat(cc); else notFound(); }
+    else if (h.indexOf('#/pentest/') === 0) { screen = 'chat'; setCategory('pentest'); ensureContent(); var pc = activeChat(); if (pc) renderChat(pc); else notFound(); }
+    else if (h.indexOf('#/pentest') === 0) { screen = 'pentest'; setCategory('pentest'); ensureContent(); screenChats('pentest'); }
+    else if (h.indexOf('#/chat/') === 0) { screen = 'chat'; ensureContent(); var cc = activeChat(); if (cc) { setCategory(cc.kind === 'pentest' ? 'pentest' : 'chats'); renderChat(cc); } else notFound(); }
     else if (h.indexOf('#/memory') === 0) { screen = 'memory'; screenMemory(); }
     else if (h.indexOf('#/files') === 0) { screen = 'files'; ensureContent(); screenFiles(); }
     else if (h.indexOf('#/settings') === 0) { screen = 'settings'; ensureContent(); screenSettings(); }
     else { ensureContent(); notFound(); }
 
     document.body.dataset.screen = screen;
+    // screen-enter animation (skipped when Animations is off via body.no-anim)
+    var target = screen === 'memory' ? $('#body') : $('#content');
+    if (target) { target.classList.remove('enter'); void target.offsetWidth; target.classList.add('enter'); }
     if (screen !== 'memory') { if (graph) { graph.destroy(); graph = null; } buildCurrentComposer(); }
     renderRpanel();
     highlightNav();
@@ -1251,6 +1287,8 @@
     }
     S.on(function (ev) { if (ev === 'save-error') toast('Could not save — storage may be full.', { bad: true }); });
     listFilter = state.settings.lastChatFilter || 'all';
+    if (state.settings.lastCategory === 'pentest') homeKind = 'pentest';
+    applyAnimations();
     renderNav(); renderRecent(); wire();
     window.addEventListener('hashchange', route);
     route();

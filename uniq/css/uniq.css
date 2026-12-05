@@ -498,6 +498,25 @@ body[data-mode="bypass"] .mode-chip { background: var(--danger); border-color: v
   .table .hide-sm { display: none; }
   .menu { min-width: min(290px, calc(100vw - 30px)); }
 }
+
+/* ---- category sidebar + On/Off labels + screen enter ---- */
+.recent .see-all { color: var(--faint); font: 500 11px/1 var(--font-mono); padding: 10px 10px 4px; }
+.recent .see-all:hover { color: var(--text); background: none; }
+.recent-empty { color: var(--faint); font-size: 12px; padding: 8px 10px; }
+.recent.swap a { animation: recentin .32s var(--ease) both; }
+@keyframes recentin { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+#nav .nav-item[data-category][aria-current="page"] { box-shadow: inset 2px 0 0 var(--accent); }
+.switch-wrap { display: flex; align-items: center; gap: 10px; flex: none; }
+.switch-state { font: 600 11px/1 var(--font-mono); width: 26px; text-align: right; color: var(--faint); text-transform: uppercase; letter-spacing: .5px; }
+.set-row:has(.switch[aria-checked="true"]) .switch-state { color: var(--text); }
+.set-row:has(.switch.danger[aria-checked="true"]) .switch-state { color: var(--danger); }
+.switch-state.flip { animation: stateflip .34s var(--ease); }
+@keyframes stateflip { 0% { opacity: 0; transform: translateY(8px) scale(.8); } 60% { opacity: 1; transform: translateY(-2px) scale(1.08); } 100% { transform: none; } }
+.enter { animation: screenin .34s var(--ease) both; }
+@keyframes screenin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+body.no-anim .enter, body.no-anim .recent.swap a, body.no-anim .switch-state.flip { animation: none !important; }
+body.no-anim *:not(.switch):not(.switch-state) { transition-duration: 0s !important; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   /* the on/off toggle is a deliberate, requested animation — keep it even here */
