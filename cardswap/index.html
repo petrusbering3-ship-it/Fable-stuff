@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>CardSwap</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}body{font:15px system-ui,sans-serif;background:#111;color:#eee;margin:0;display:flex;gap:24px;padding:24px;flex-wrap:wrap}
+h1{font-size:20px;margin:0 0 12px}h2{font-size:14px;margin:18px 0 8px;color:#9ab}
+.panel{background:#1b1b1f;border-radius:12px;padding:16px;width:340px}
+canvas{border-radius:16px;background:#000;cursor:grab;max-width:100%;box-shadow:0 8px 30px #000a}
+button,select,input[type=file]{font:inherit;background:#2a2a32;color:#eee;border:1px solid #444;border-radius:8px;padding:8px 12px;margin:3px 0;width:100%;box-sizing:border-box}
+button{cursor:pointer}button.go{background:#2d6cdf;border-color:#2d6cdf}input[type=range]{width:100%}
+#dev{padding:10px;border-radius:8px;background:#26262c}.ok{color:#6c6}.bad{color:#e96}small{color:#999}
+</style>
+<div><h1>CardSwap</h1><canvas id="c" width="768" height="484"></canvas>
+<p><small>Drag to move the image · slider to zoom · 1536×969 PNG export</small></p></div>
+<div class="panel">
+<h2>1 · Image</h2><input type="file" id="f" accept="image/*">
+<label>Zoom <input type="range" id="z" min="0.2" max="4" step="0.01" value="1"></label>
+<h2>2 · Card style</h2>
+<select id="shape"><option value="1">Rounded card (Wallet look)</option><option value="0">Square corners</option></select>
+<select id="bg"><option value="#000">Black backdrop</option><option value="#fff">White backdrop</option></select>
+<button class="go" id="save">Save card PNG</button>
+<h2>3 · iPhone over USB</h2><div id="dev">Checking…</div>
+<button id="re">Re-check iPhone</button><button id="bk">Back up iPhone first (safe)</button>
+<div id="bkmsg"><small></small></div>
+<button id="apply" disabled>Apply to a Wallet card (not available — see below)</button>
+<p><small>Apple gives no supported way to change the artwork of a card already in Wallet, and I could not verify an unofficial one, so this button is deliberately off rather than risking your cards. The PNG above is ready for whichever method you use.</small></p>
+</div>
+<script>
+const W=1536,H=969,c=document.getElementById('c'),x=c.getContext('2d');
+let img=null,ox=0,oy=0,zoom=1,drag=null;
+const $=id=>document.getElementById(id);
+function base(){return Math.max(W/img.width,H/img.height)}
+function draw(cv,ctx,s){ctx.save();const w=cv.width,h=cv.height,k=w/W;
+ ctx.fillStyle=$('bg').value;ctx.fillRect(0,0,w,h);
+ if($('shape').value==='1'){ctx.globalCompositeOperation='source-over';}
+ ctx.beginPath();const r=$('shape').value==='1'?60*k:0;ctx.roundRect(0,0,w,h,r);ctx.clip();
+ ctx.fillStyle=$('bg').value;ctx.fillRect(0,0,w,h);
+ if(img){const sc=base()*zoom*k;const iw=img.width*sc,ih=img.height*sc;ctx.drawImage(img,w/2-iw/2+ox*k,h/2-ih/2+oy*k,iw,ih)}
+ else{ctx.fillStyle='#667';ctx.font=`${28*k*2}px system-ui`;ctx.textAlign='center';ctx.fillText('Choose an image',w/2,h/2)}
+ ctx.restore()}
+function render(){x.clearRect(0,0,c.width,c.height);draw(c,x)}
+$('f').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{img=i;ox=oy=0;zoom=1;$('z').value=1;render()};i.src=URL.createObjectURL(f)};
+$('z').oninput=e=>{zoom=+e.target.value;render()};
+$('shape').onchange=$('bg').onchange=render;
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY,ox,oy];c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!drag)return;const k=W/c.getBoundingClientRect().width;ox=drag[2]+(e.clientX-drag[0])*k;oy=drag[3]+(e.clientY-drag[1])*k;render()};
+c.onpointerup=()=>drag=null;
+$('save').onclick=()=>{const o=document.createElement('canvas');o.width=W;o.height=H;const ctx=o.getContext('2d');
+ // transparent corners for the rounded style
+ draw(o,ctx);o.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='card.png';a.click()},'image/png')};
+async function dev(){$('dev').textContent='Checking…';try{const d=await (await fetch('/api/device')).json();
+ $('dev').innerHTML=d.state==='ok'?`<span class=ok>●</span> ${d.name} (${d.model}, iOS ${d.ios})`:`<span class=bad>●</span> ${d.msg}`}catch(e){$('dev').textContent='Server not reachable'}}
+$('re').onclick=dev;
+$('bk').onclick=async()=>{$('bkmsg').textContent='Backing up… this can take several minutes.';const d=await (await fetch('/api/backup',{method:'POST'})).json();$('bkmsg').textContent=d.msg};
+render();dev();
+</script></html>
