@@ -1,2 +1,5 @@
 dist/
 FableBuddy.exe
+
+# Claude Code activity logs (may contain secrets)
+.claude/logs/
