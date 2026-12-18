@@ -47,3 +47,12 @@ Build it yourself: install [Go](https://go.dev/dl), then double-click `build.bat
 To publish a new release, change the number in `VERSION` and push; GitHub Actions builds the exe and attaches it to a release.
 
 Uninstall: right-click → untick *Start with Windows*, Quit, delete the exe.
+
+## Claude Activity (bonus tool)
+
+`activity/` holds a separate little Windows app: a dashboard of everything Claude Code does. It shows counters (commands run, settings changes, prompts, file edits, tool calls, errors, sessions), a chart of tool calls over time, top tools and commands, and a live terminal-style feed of every command and settings change. The feed has Copy, Copy as JSON, Save .txt/.csv, pause and search, and you can click any line to see its full details and output.
+
+- Build it: double-click `activity/build.bat` (needs Go). It makes `ClaudeActivity.exe`.
+- Click **Turn on global logging** in the app to log every Claude Code session on this computer. This adds the exe as a hook in `~/.claude/settings.json` (a backup is saved), and logs go to `~/.claude/activity-logs/activity.jsonl`. Keep the exe where it is. If you move it, turn global logging on again.
+- This repo also logs its own sessions to `.claude/logs/` via `.claude/hooks/activity-logger.sh`. Use **+ Open log…** in the app to view one.
+- Turn global logging off in the app before you delete the exe.
