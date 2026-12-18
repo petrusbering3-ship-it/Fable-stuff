@@ -37,7 +37,10 @@ import (
 	"time"
 )
 
-const appName = "ClaudeActivity"
+const (
+	appName     = "ClaudeActivity"
+	defaultPort = 47821
+)
 
 //go:embed index.html
 var indexHTML []byte
@@ -200,12 +203,13 @@ type source struct {
 	Path  string
 	Label string
 
-	mu      sync.Mutex
-	gen     int
-	offset  int64
-	partial []byte
-	events  []Event
-	raws    [][]byte
+	mu          sync.Mutex
+	gen         int
+	offset      int64
+	partial     []byte
+	events      []Event
+	raws        [][]byte
+	transcripts map[string]string // session id -> transcript file
 }
 
 func (s *source) reset() {
@@ -214,6 +218,7 @@ func (s *source) reset() {
 	s.partial = nil
 	s.events = nil
 	s.raws = nil
+	s.transcripts = map[string]string{}
 }
 
 // refresh reads whatever was appended since the last call.
@@ -289,6 +294,12 @@ func (s *source) addLine(line []byte) {
 	}
 	s.events = append(s.events, ev)
 	s.raws = append(s.raws, append([]byte(nil), raw...))
+	if tp := str(m, "transcript_path"); tp != "" && ev.Session != "" {
+		if s.transcripts == nil {
+			s.transcripts = map[string]string{}
+		}
+		s.transcripts[ev.Session] = tp
+	}
 }
 
 func normTime(ts string) string {
@@ -379,7 +390,10 @@ func summarize(m map[string]any) Event {
 	case "PostToolUseFailure":
 		ev.Text = target
 		if e := str(m, "error"); e != "" {
-			ev.Text += "  ::  " + e
+			if ev.Text != "" {
+				ev.Text += "  ::  "
+			}
+			ev.Text += e
 		}
 	case "UserPromptSubmit", "UserPromptExpansion":
 		ev.Text = str(m, "prompt", "expanded_prompt", "command")
@@ -400,6 +414,158 @@ func summarize(m map[string]any) Event {
 	}
 	ev.Text = oneLine(ev.Text, 2000)
 	return ev
+}
+
+// ---------------------------------------------------------------- transcripts
+
+// Claude Code keeps a transcript per session; its assistant lines carry exact
+// token usage, and an "ai-title" line names the session. Each event in the
+// activity log points at its transcript, so usage needs no extra hooks.
+
+type tmsg struct {
+	T               int64
+	In, Out, CR, CW int64
+	Model           string
+}
+
+type transcript struct {
+	mu      sync.Mutex
+	offset  int64
+	partial []byte
+	msgs    map[string]*tmsg // message id -> latest usage (lines repeat per content block)
+	order   []string
+	title   string
+}
+
+var transcripts = struct {
+	sync.Mutex
+	m map[string]*transcript
+}{m: map[string]*transcript{}}
+
+func (t *transcript) refresh(path string) bool {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return false
+	}
+	if fi.Size() < t.offset {
+		t.offset, t.partial, t.msgs, t.order, t.title = 0, nil, nil, nil, ""
+	}
+	if t.msgs == nil {
+		t.msgs = map[string]*tmsg{}
+	}
+	if fi.Size() == t.offset {
+		return true
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	if _, err := f.Seek(t.offset, io.SeekStart); err != nil {
+		return false
+	}
+	r := bufio.NewReaderSize(f, 1<<20)
+	for {
+		chunk, err := r.ReadBytes('\n')
+		t.offset += int64(len(chunk))
+		if len(chunk) > 0 {
+			if chunk[len(chunk)-1] != '\n' {
+				t.partial = append(t.partial, chunk...)
+			} else {
+				line := chunk
+				if len(t.partial) > 0 {
+					line = append(t.partial, chunk...)
+					t.partial = nil
+				}
+				t.addLine(line)
+			}
+		}
+		if err != nil {
+			break
+		}
+	}
+	return true
+}
+
+func (t *transcript) addLine(line []byte) {
+	// cheap pre-filter; the JSON decode below checks the real type
+	isMsg := bytes.Contains(line, []byte(`"assistant"`)) && bytes.Contains(line, []byte(`"usage"`))
+	isTitle := bytes.Contains(line, []byte(`"ai-title"`))
+	if !isMsg && !isTitle {
+		return
+	}
+	var l struct {
+		Type      string `json:"type"`
+		Timestamp string `json:"timestamp"`
+		AiTitle   string `json:"aiTitle"`
+		Message   struct {
+			ID    string `json:"id"`
+			Model string `json:"model"`
+			Usage *struct {
+				In  int64 `json:"input_tokens"`
+				Out int64 `json:"output_tokens"`
+				CR  int64 `json:"cache_read_input_tokens"`
+				CW  int64 `json:"cache_creation_input_tokens"`
+			} `json:"usage"`
+		} `json:"message"`
+	}
+	if json.Unmarshal(line, &l) != nil {
+		return
+	}
+	if l.Type == "ai-title" && l.AiTitle != "" {
+		t.title = l.AiTitle
+		return
+	}
+	u := l.Message.Usage
+	if l.Type != "assistant" || u == nil || l.Message.ID == "" || l.Message.Model == "<synthetic>" {
+		return
+	}
+	ts, _ := time.Parse(time.RFC3339Nano, l.Timestamp)
+	m, ok := t.msgs[l.Message.ID]
+	if !ok {
+		m = &tmsg{}
+		t.msgs[l.Message.ID] = m
+		t.order = append(t.order, l.Message.ID)
+	}
+	*m = tmsg{T: ts.UnixMilli(), In: u.In, Out: u.Out, CR: u.CR, CW: u.CW, Model: l.Message.Model}
+}
+
+type sessUsage struct {
+	Session string     `json:"session"`
+	Title   string     `json:"title,omitempty"`
+	Found   bool       `json:"found"`
+	Models  []string   `json:"models"`
+	Msgs    [][6]int64 `json:"msgs"` // [time ms, input, output, cache read, cache write, model index]
+}
+
+func sessionUsage(paths map[string]string) []sessUsage {
+	out := []sessUsage{}
+	for sess, p := range paths {
+		transcripts.Lock()
+		t, ok := transcripts.m[p]
+		if !ok {
+			t = &transcript{}
+			transcripts.m[p] = t
+		}
+		transcripts.Unlock()
+		t.mu.Lock()
+		su := sessUsage{Session: sess, Found: t.refresh(p), Title: t.title, Models: []string{}, Msgs: [][6]int64{}}
+		idx := map[string]int64{}
+		for _, id := range t.order {
+			m := t.msgs[id]
+			mi, ok := idx[m.Model]
+			if !ok {
+				mi = int64(len(su.Models))
+				idx[m.Model] = mi
+				su.Models = append(su.Models, m.Model)
+			}
+			su.Msgs = append(su.Msgs, [6]int64{m.T, m.In, m.Out, m.CR, m.CW, mi})
+		}
+		t.mu.Unlock()
+		out = append(out, su)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Session < out[j].Session })
+	return out
 }
 
 // ---------------------------------------------------------------- sources
@@ -812,6 +978,21 @@ func (sv *server) routes() *http.ServeMux {
 		writeJSON(w, resp)
 	}))
 
+	mux.HandleFunc("/api/usage", sv.guard(func(w http.ResponseWriter, r *http.Request) {
+		s := sv.reg.get(r.URL.Query().Get("src"))
+		if s == nil {
+			httpErr(w, 404, "unknown source")
+			return
+		}
+		s.mu.Lock()
+		paths := make(map[string]string, len(s.transcripts))
+		for k, v := range s.transcripts {
+			paths[k] = v
+		}
+		s.mu.Unlock()
+		writeJSON(w, sessionUsage(paths))
+	}))
+
 	mux.HandleFunc("/api/raw", sv.guard(func(w http.ResponseWriter, r *http.Request) {
 		s := sv.reg.get(r.URL.Query().Get("src"))
 		if s == nil {
@@ -911,7 +1092,15 @@ func runDashboard(port int, noBrowser bool, extraLogs []string) {
 	g.mu.Unlock()
 	reg.discover()
 
+	// A fixed port keeps the page's origin stable, so the window remembers
+	// its layout and notification permission. Fall back to any free port.
+	if port == 0 {
+		port = defaultPort
+	}
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	if err != nil && port == defaultPort {
+		ln, err = net.Listen("tcp", "127.0.0.1:0")
+	}
 	if err != nil {
 		fatal("Could not start the dashboard server: " + err.Error())
 	}
