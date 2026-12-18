@@ -121,7 +121,7 @@ var taskCache struct {
 func startupTaskExists() bool {
 	taskCache.Lock()
 	defer taskCache.Unlock()
-	if time.Since(taskCache.at) < 30*time.Second {
+	if time.Since(taskCache.at) < 10*time.Minute {
 		return taskCache.exists
 	}
 	taskCache.exists = hidden("schtasks", "/Query", "/TN", appName).Run() == nil

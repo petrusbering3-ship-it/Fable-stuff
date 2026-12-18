@@ -14,6 +14,7 @@ import (
 	"net"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -48,10 +49,29 @@ type netMon struct {
 	listen   map[string]bool
 	names    sync.Map // ip -> host name
 	tick     int
+	bursts   map[string]*connBurst // per program: new connections this minute
 }
 
+// connBurst keeps a program that opens lots of new connections at once (an
+// app full of ads, a game launcher) from flooding the log: after the first
+// burstLimit in a minute, the rest go into one summary line.
+type connBurst struct {
+	start  time.Time
+	label  string
+	path   string
+	bg     bool
+	n      int
+	extra  []string
+	nExtra int
+}
+
+const (
+	burstLimit  = 12
+	burstWindow = time.Minute
+)
+
 func startNetMon(a *agent) {
-	m := &netMon{a: a, adapters: map[string]adapter{}, seen: map[string]bool{}, listen: map[string]bool{}}
+	m := &netMon{a: a, adapters: map[string]adapter{}, seen: map[string]bool{}, listen: map[string]bool{}, bursts: map[string]*connBurst{}}
 	a.every("network", 5*time.Second, m.poll)
 	a.ok("network")
 }
@@ -247,6 +267,7 @@ func (m *netMon) connections(baseline bool) {
 	if day != m.seenDay || len(m.seen) > 50000 {
 		m.seenDay, m.seen = day, map[string]bool{}
 	}
+	m.flushBursts(false)
 	conns := append(tcpTable(windows.AF_INET), tcpTable(windows.AF_INET6)...)
 	listening := map[string]bool{}
 	for _, c := range conns {
@@ -283,20 +304,56 @@ func (m *netMon) connections(baseline bool) {
 			if baseline {
 				continue
 			}
+			endpoint := net.JoinHostPort(c.remote.String(), strconv.Itoa(int(c.rport)))
+			b := m.bursts[pname]
+			if b == nil || time.Since(b.start) > burstWindow {
+				m.flushBurst(pname)
+				b = &connBurst{start: time.Now(), label: label, path: path, bg: p != nil && p.bg}
+				m.bursts[pname] = b
+			}
+			b.n++
+			if b.n > burstLimit {
+				b.nExtra++
+				if len(b.extra) < 500 {
+					b.extra = append(b.extra, endpoint)
+				}
+				continue
+			}
 			c, label, path, pname, bg := c, label, path, pname, p != nil && p.bg
 			go m.a.safely("network", func() {
 				host := m.lookup(c.remote)
-				where := c.remote.String()
+				where := endpoint
 				if host != "" {
-					where = host + " (" + where + ")"
+					where = host + " (" + endpoint + ")"
 				}
 				m.a.emit("network", pcEv{Event: "Connection", Cat: "network", App: label, Path: path, Bg: bg,
-					Text: fmt.Sprintf("%s → %s:%d", label, where, c.rport),
+					Text: fmt.Sprintf("%s → %s", label, where),
 					Data: map[string]any{"ip": c.remote.String(), "port": c.rport, "host": host, "pid": c.pid, "exe": pname, "lan": c.remote.IsPrivate()}})
 			})
 		}
 	}
 	m.listen = listening
+}
+
+// flushBursts writes the summary line of every burst whose minute is over
+// (or of all of them, when all is set).
+func (m *netMon) flushBursts(all bool) {
+	for k, b := range m.bursts {
+		if all || time.Since(b.start) > burstWindow {
+			m.flushBurst(k)
+		}
+	}
+}
+
+func (m *netMon) flushBurst(pname string) {
+	b := m.bursts[pname]
+	delete(m.bursts, pname)
+	if b == nil || b.nExtra == 0 {
+		return
+	}
+	m.a.emit("network", pcEv{Event: "ManyConnections", Cat: "network", App: b.label, Path: b.path, Bg: b.bg,
+		Text: fmt.Sprintf("%s connected to %d more new places within a minute (%d in all)", b.label, b.nExtra, b.n),
+		Data: map[string]any{"exe": pname, "count": b.n, "places": b.extra}})
 }
 
 func (m *netMon) lookup(ip net.IP) string {

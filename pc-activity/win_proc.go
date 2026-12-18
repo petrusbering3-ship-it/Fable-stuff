@@ -103,6 +103,13 @@ var userWinApps = setOf("explorer.exe", "cmd.exe", "powershell.exe", "pwsh.exe",
 var shells = setOf("cmd.exe", "powershell.exe", "pwsh.exe", "bash.exe", "sh.exe", "zsh.exe", "wsl.exe", "python.exe", "python3.exe",
 	"node.exe", "git.exe", "go.exe", "cargo.exe", "java.exe", "dotnet.exe", "ruby.exe", "perl.exe", "php.exe", "deno.exe", "bun.exe")
 
+// Programs a person types commands into. A command whose parent is one of
+// these was typed; otherwise another program ran it, and the log says which.
+var terminals = setOf("explorer.exe", "cmd.exe", "powershell.exe", "pwsh.exe", "windowsterminal.exe", "wt.exe", "openconsole.exe",
+	"conhost.exe", "code.exe", "cursor.exe", "bash.exe", "mintty.exe", "wsl.exe", "alacritty.exe", "wezterm-gui.exe")
+
+var ownPID = uint32(os.Getpid())
+
 func setOf(xs ...string) map[string]bool {
 	m := map[string]bool{}
 	for _, x := range xs {
@@ -271,8 +278,8 @@ func (m *procMon) fill(p *procInfo) {
 }
 
 func (m *procMon) started(p *procInfo) {
-	if m.isHelper(p) || !m.a.on("programs") {
-		return
+	if m.isHelper(p) || p.ppid == ownPID || !m.a.on("programs") {
+		return // PC Activity's own checks (like schtasks) aren't logged
 	}
 	p.logged = !p.bg
 	data := map[string]any{"pid": p.pid, "ppid": p.ppid, "exe": p.name, "parent": p.parent, "cmdline": p.cmd}
@@ -292,10 +299,22 @@ func (m *procMon) started(p *procInfo) {
 	// Commands typed in Command Prompt (it keeps no history file), and
 	// commands other programs hand to cmd /c or powershell -Command.
 	parent := strings.ToLower(p.parent)
+	par := procByPID(p.ppid)
+	// who ran a cmd /c or powershell -Command line, when it wasn't typed
+	runBy := ""
+	if par != nil && !terminals[par.lname] {
+		runBy = par.label()
+	}
 	switch {
 	case parent == "cmd.exe" && p.lname != "conhost.exe" && p.lname != "cmd.exe":
-		ev.Cat, ev.Event, data["shell"] = "command", "ShellCommand", "Command Prompt"
-		ev.App = "Command Prompt"
+		// Typed in an open Command Prompt window. When the window was opened
+		// with cmd /c, its command line is already logged, so this is just
+		// the program it runs. Without a readable command line (an admin
+		// program, while PC Activity isn't admin) there is nothing to show.
+		if par != nil && afterFlag(par.cmd, "/c", "/k") == "" && p.cmd != "" {
+			ev.Cat, ev.Event, data["shell"] = "command", "ShellCommand", "Command Prompt"
+			ev.App = "Command Prompt"
+		}
 	case p.lname == "cmd.exe":
 		if c := afterFlag(p.cmd, "/c", "/k"); c != "" {
 			ev.Cat, ev.Event, ev.App, ev.Text = "command", "ShellCommand", "Command Prompt", c
@@ -314,6 +333,10 @@ func (m *procMon) started(p *procInfo) {
 	}
 	if ev.Cat == "command" {
 		ev.Bg = false
+		if runBy != "" && ev.Event == "ShellCommand" && p.lname != parent {
+			ev.Text += "   (run by " + runBy + ")"
+			data["by"] = runBy
+		}
 	}
 	m.a.emit("programs", ev)
 }

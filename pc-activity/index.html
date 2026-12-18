@@ -625,7 +625,7 @@ function toolState(e) {
   return r ? r.state : "run";
 }
 function duration(e) {
-  if (isPC(e)) return e.dur || null;
+  if (isPC(e)) return e.kind === "program" ? null : e.dur || null; // "Closed X after 4m" already says it
   if (!e.tuid || !isTool(e)) return null;
   const r = S.results.get(e.tuid);
   return r && r.t >= e.t ? r.t - e.t : null;
@@ -1447,6 +1447,9 @@ function pcSections(raw) {
   }
   if (raw.url || raw.referrer) {
     h += `<div class="sect"><h4>Downloaded from</h4><dl class="kv">${raw.url ? `<dt>File</dt><dd>${esc(raw.url)}</dd>` : ""}${raw.referrer ? `<dt>Page</dt><dd>${esc(raw.referrer)}</dd>` : ""}${raw.bytes != null ? `<dt>Size</dt><dd>${esc(fmtBytes(raw.bytes))}</dd>` : ""}</dl></div>`;
+  }
+  if (Array.isArray(raw.places) && raw.places.length) {
+    h += `<div class="sect"><h4>Places it connected to (${nf(raw.places.length)})</h4><pre class="code">${raw.places.map(esc).join("\n")}</pre></div>`;
   }
   if (Array.isArray(raw.titles) && raw.titles.length) {
     h += `<div class="sect"><h4>Windows used</h4><table class="data"><thead><tr><th>Window</th><th>Time</th></tr></thead><tbody>${raw.titles.map((x) => `<tr><td style="text-align:left">${esc(x.t)}</td><td>${fmtDur((x.s || 0) * 1000)}</td></tr>`).join("")}</tbody></table></div>`;
