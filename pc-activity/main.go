@@ -1,16 +1,16 @@
-// Claude Activity - a dashboard for everything Claude Code does.
+// PC Activity - logs what happens on this computer and shows it in a dashboard.
 //
-// One exe, three jobs:
+// One exe, several jobs:
 //
-//	ClaudeActivity.exe            open the dashboard window
-//	ClaudeActivity.exe --hook     act as a Claude Code hook: append the event
-//	                              JSON on stdin to the activity log
+//	PCActivity.exe               start logging in the background (if it is not
+//	                             already running) and open the dashboard window
+//	PCActivity.exe --background  start logging without a window (used at startup)
+//	PCActivity.exe --hook        act as a Claude Code hook: append the event JSON
+//	                             on stdin to the activity log
 //
-// The dashboard can also switch "global logging" on and off, which adds (or
-// removes) this exe as a hook for every event in ~/.claude/settings.json.
-//
-// Pure Go, no dependencies. The window is Microsoft Edge in app mode pointed at
-// a local server bound to 127.0.0.1 with a random per-run token.
+// The background part (the "agent") runs the monitors, writes every event to
+// one log file, sits in the notification area and serves the dashboard from a
+// local server bound to 127.0.0.1 that needs a secret token.
 package main
 
 import (
@@ -25,7 +25,6 @@ import (
 	"fmt"
 	"hash/fnv"
 	"io"
-	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -38,7 +37,8 @@ import (
 )
 
 const (
-	appName     = "ClaudeActivity"
+	appName     = "PCActivity"
+	appTitle    = "PC Activity"
 	defaultPort = 47821
 )
 
@@ -59,18 +59,27 @@ var hookEvents = []string{
 }
 
 func main() {
-	hook := flag.Bool("hook", false, "run as a Claude Code hook (reads event JSON on stdin)")
-	port := flag.Int("port", 0, "port for the dashboard server (default: random)")
-	noBrowser := flag.Bool("no-browser", false, "do not open a window; print the URL")
-	var extraLogs multiFlag
-	flag.Var(&extraLogs, "log", "extra log file or folder to show (repeatable)")
+	var o options
+	flag.BoolVar(&o.hook, "hook", false, "run as a Claude Code hook (reads event JSON on stdin)")
+	flag.IntVar(&o.port, "port", 0, "port for the dashboard server")
+	flag.BoolVar(&o.noBrowser, "no-browser", false, "do not open a window; print the URL")
+	flag.BoolVar(&o.background, "background", false, "start logging without opening a window")
+	flag.BoolVar(&o.takeover, "takeover", false, "replace a running copy (used when restarting as administrator)")
+	flag.BoolVar(&o.open, "open", false, "with --background: open the dashboard too")
+	flag.Var(&o.extraLogs, "log", "extra log file or folder to show (repeatable)")
 	flag.Parse()
 
-	if *hook || looksLikeHookCall() {
+	if o.hook || looksLikeHookCall() {
 		runHook()
 		return
 	}
-	runDashboard(*port, *noBrowser, extraLogs)
+	runApp(o)
+}
+
+type options struct {
+	hook, noBrowser, background, takeover, open bool
+	port                                        int
+	extraLogs                                   multiFlag
 }
 
 type multiFlag []string
@@ -105,24 +114,29 @@ func claudeDir() string {
 	return filepath.Join(homeDir(), ".claude")
 }
 
-func globalLogDir() string {
-	if d := os.Getenv("CLAUDE_ACTIVITY_LOG_DIR"); d != "" {
+// dataDir holds the log, the settings and the running agent's address.
+func dataDir() string {
+	if d := os.Getenv("PCACTIVITY_DIR"); d != "" {
 		return d
 	}
-	return filepath.Join(claudeDir(), "activity-logs")
+	if d := os.Getenv("LOCALAPPDATA"); d != "" {
+		return filepath.Join(d, appName)
+	}
+	if d, err := os.UserConfigDir(); err == nil {
+		return filepath.Join(d, appName)
+	}
+	return filepath.Join(homeDir(), "."+strings.ToLower(appName))
 }
 
+func globalLogDir() string  { return dataDir() }
 func globalLogPath() string { return filepath.Join(globalLogDir(), "activity.jsonl") }
+
+// oldClaudeLogPath is where Claude Activity (this app's earlier version) logged.
+func oldClaudeLogPath() string { return filepath.Join(claudeDir(), "activity-logs", "activity.jsonl") }
 
 func userSettingsPath() string { return filepath.Join(claudeDir(), "settings.json") }
 
-func appConfigPath() string {
-	d, err := os.UserConfigDir()
-	if err != nil {
-		d = claudeDir()
-	}
-	return filepath.Join(d, appName, "config.json")
-}
+func appConfigPath() string { return filepath.Join(dataDir(), "config.json") }
 
 func exePath() string {
 	p, err := os.Executable()
@@ -137,7 +151,10 @@ func exePath() string {
 
 // ---------------------------------------------------------------- hook mode
 
-const rotateAt = 100 << 20 // start a new log file past 100 MB
+const (
+	rotateAt    = 64 << 20 // start a new log file past 64 MB
+	keepRotated = 5        // old log files kept
+)
 
 func runHook() {
 	// Never block Claude, never print anything, always exit 0.
@@ -164,21 +181,34 @@ func runHook() {
 		buf.WriteString(`}`)
 	}
 
-	dir := globalLogDir()
-	if os.MkdirAll(dir, 0o755) != nil {
-		return
-	}
-	path := filepath.Join(dir, "activity.jsonl")
-	if fi, err := os.Stat(path); err == nil && fi.Size() > rotateAt {
-		os.Rename(path, filepath.Join(dir, "activity-"+time.Now().Format("20060102-150405")+".jsonl"))
-	}
 	line := fmt.Sprintf(`{"ts":%q,"data":%s}`+"\n", time.Now().Format(time.RFC3339Nano), buf.Bytes())
+	appendLog(globalLogPath(), []byte(line))
+}
+
+// appendLog appends whole lines to the log, starting a new file past rotateAt
+// and keeping the newest few old ones.
+func appendLog(path string, b []byte) error {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	if fi, err := os.Stat(path); err == nil && fi.Size() > rotateAt {
+		if os.Rename(path, filepath.Join(dir, "activity-"+time.Now().Format("20060102-150405")+".jsonl")) == nil {
+			old, _ := filepath.Glob(filepath.Join(dir, "activity-*.jsonl"))
+			sort.Strings(old)
+			for len(old) > keepRotated {
+				os.Remove(old[0])
+				old = old[1:]
+			}
+		}
+	}
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
 	if err != nil {
-		return
+		return err
 	}
-	f.WriteString(line)
+	_, err = f.Write(b)
 	f.Close()
+	return err
 }
 
 // ---------------------------------------------------------------- log reading
@@ -194,6 +224,14 @@ type Event struct {
 	Text    string `json:"text"`
 	TUID    string `json:"tuid,omitempty"`
 	Path    string `json:"path,omitempty"`
+	// Set for events from this computer's monitors ("pc"); empty for Claude Code.
+	Src  string `json:"src,omitempty"`
+	Cat  string `json:"cat,omitempty"`
+	App  string `json:"app,omitempty"`
+	Risk string `json:"risk,omitempty"`
+	Dur  int64  `json:"dur,omitempty"`
+	Bg   bool   `json:"bg,omitempty"`
+	Late bool   `json:"late,omitempty"`
 }
 
 const maxRaw = 512 << 10 // per-event raw JSON kept for the detail view
@@ -363,6 +401,18 @@ func rest(m map[string]any) string {
 
 // summarize turns a hook payload into the dashboard's short form.
 func summarize(m map[string]any) Event {
+	if str(m, "src") == "pc" {
+		ev := Event{
+			Src: "pc", Event: str(m, "event"), Cat: str(m, "cat"), App: str(m, "app"),
+			Path: str(m, "path"), Risk: str(m, "risk"), Text: oneLine(str(m, "text"), 2000),
+		}
+		if d, ok := m["dur_ms"].(float64); ok {
+			ev.Dur = int64(d)
+		}
+		ev.Bg, _ = m["bg"].(bool)
+		ev.Late, _ = m["late"].(bool)
+		return ev
+	}
 	ev := Event{
 		Event:   str(m, "hook_event_name"),
 		Tool:    str(m, "tool_name"),
@@ -570,7 +620,7 @@ func sessionUsage(paths map[string]string) []sessUsage {
 
 // ---------------------------------------------------------------- sources
 
-type registry struct {
+type logRegistry struct {
 	mu      sync.Mutex
 	sources map[string]*source
 	order   []string
@@ -609,7 +659,7 @@ func fileExists(p string) bool {
 	return err == nil && !fi.IsDir()
 }
 
-func (r *registry) add(path, label string) *source {
+func (r *logRegistry) add(path, label string) *source {
 	path = filepath.Clean(path)
 	id := pathID(path)
 	if s, ok := r.sources[id]; ok {
@@ -629,7 +679,10 @@ func projectLabel(dir string) string {
 // project's .claude/logs folder, else its folder and file name.
 func labelFor(p string) string {
 	if strings.EqualFold(filepath.Clean(p), filepath.Clean(globalLogPath())) {
-		return "All projects (global log)"
+		return "This PC (everything)"
+	}
+	if strings.EqualFold(filepath.Clean(p), filepath.Clean(oldClaudeLogPath())) {
+		return "Claude Code (older log)"
 	}
 	logs := filepath.Dir(p)
 	claude := filepath.Dir(logs)
@@ -640,10 +693,13 @@ func labelFor(p string) string {
 }
 
 // discover adds every log we know how to find.
-func (r *registry) discover() {
+func (r *logRegistry) discover() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.add(globalLogPath(), "All projects (global log)")
+	r.add(globalLogPath(), labelFor(globalLogPath()))
+	if fileExists(oldClaudeLogPath()) {
+		r.add(oldClaudeLogPath(), labelFor(oldClaudeLogPath()))
+	}
 	var dirs []string
 	if wd, err := os.Getwd(); err == nil {
 		dirs = append(dirs, wd)
@@ -678,29 +734,26 @@ func (r *registry) discover() {
 	}
 }
 
-func (r *registry) get(id string) *source {
+func (r *logRegistry) get(id string) *source {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.sources[id]
 }
 
-type appConfig struct {
-	ExtraLogs []string `json:"extraLogs"`
-}
-
-func loadConfig() appConfig {
-	var c appConfig
+func loadConfig() pcConfig {
+	var c pcConfig
 	if b, err := os.ReadFile(appConfigPath()); err == nil {
 		json.Unmarshal(b, &c)
 	}
 	return c
 }
 
-func saveConfig(c appConfig) {
+func saveConfig(c pcConfig) {
 	p := appConfigPath()
 	os.MkdirAll(filepath.Dir(p), 0o755)
 	b, _ := json.MarshalIndent(c, "", "  ")
-	os.WriteFile(p, b, 0o644)
+	os.WriteFile(p+".tmp", b, 0o644)
+	os.Rename(p+".tmp", p)
 }
 
 // ---------------------------------------------------------------- global hooks
@@ -712,7 +765,7 @@ func isOurHook(h any) bool {
 	}
 	cmd, _ := m["command"].(string)
 	base := strings.ToLower(filepath.Base(filepath.FromSlash(strings.ReplaceAll(cmd, `\`, "/"))))
-	if !strings.HasPrefix(base, strings.ToLower(appName)) {
+	if !strings.HasPrefix(base, "pcactivity") && !strings.HasPrefix(base, "claudeactivity") {
 		return false
 	}
 	args, _ := m["args"].([]any)
@@ -858,9 +911,10 @@ func uninstallGlobal() error {
 
 type server struct {
 	token    string
-	reg      *registry
+	reg      *logRegistry
 	lastSeen atomic.Int64
 	addr     string
+	a        *agent
 }
 
 func randToken() string {
@@ -927,9 +981,9 @@ func (sv *server) routes() *http.ServeMux {
 			sv.reg.mu.Lock()
 			s := sv.reg.add(p, labelFor(p))
 			sv.reg.extra = appendUnique(sv.reg.extra, p)
-			cfg := appConfig{ExtraLogs: sv.reg.extra}
+			extra := append([]string(nil), sv.reg.extra...)
 			sv.reg.mu.Unlock()
-			saveConfig(cfg)
+			sv.a.update(func(c *pcConfig) { c.ExtraLogs = extra })
 			writeJSON(w, map[string]string{"id": s.ID})
 			return
 		}
@@ -1064,8 +1118,9 @@ func (sv *server) routes() *http.ServeMux {
 
 	mux.HandleFunc("/api/quit", sv.guard(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]bool{"ok": true})
-		go func() { time.Sleep(200 * time.Millisecond); os.Exit(0) }()
+		go func() { time.Sleep(200 * time.Millisecond); sv.a.quit() }()
 	}))
+	sv.pcRoutes(mux)
 	return mux
 }
 
@@ -1076,54 +1131,4 @@ func appendUnique(list []string, v string) []string {
 		}
 	}
 	return append(list, v)
-}
-
-func runDashboard(port int, noBrowser bool, extraLogs []string) {
-	reg := &registry{sources: map[string]*source{}}
-	reg.extra = loadConfig().ExtraLogs
-	for _, p := range extraLogs {
-		reg.extra = appendUnique(reg.extra, resolveLogPath(p))
-	}
-	sort.Strings(reg.extra)
-	// Read the global log once so discover() can find project logs from it.
-	g := reg.add(globalLogPath(), "All projects (global log)")
-	g.mu.Lock()
-	g.refresh()
-	g.mu.Unlock()
-	reg.discover()
-
-	// A fixed port keeps the page's origin stable, so the window remembers
-	// its layout and notification permission. Fall back to any free port.
-	if port == 0 {
-		port = defaultPort
-	}
-	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
-	if err != nil && port == defaultPort {
-		ln, err = net.Listen("tcp", "127.0.0.1:0")
-	}
-	if err != nil {
-		fatal("Could not start the dashboard server: " + err.Error())
-	}
-	sv := &server{token: randToken(), reg: reg, addr: ln.Addr().String()}
-	sv.lastSeen.Store(time.Now().Unix())
-	url := fmt.Sprintf("http://%s/#t=%s", sv.addr, sv.token)
-	go http.Serve(ln, sv.routes())
-
-	if noBrowser {
-		fmt.Println(url)
-		select {}
-	}
-
-	// openWindow blocks while an app window we own is open. If it hands off
-	// to an already-running browser, fall back to a heartbeat: exit once the
-	// page has stopped polling for a few minutes.
-	if ownWindow := openWindow(url); ownWindow {
-		os.Exit(0)
-	}
-	for {
-		time.Sleep(15 * time.Second)
-		if time.Since(time.Unix(sv.lastSeen.Load(), 0)) > 3*time.Minute {
-			os.Exit(0)
-		}
-	}
 }

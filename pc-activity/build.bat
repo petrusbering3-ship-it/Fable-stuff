@@ -1,5 +1,5 @@
 @echo off
-rem Builds ClaudeActivity.exe (the Claude Code activity dashboard) next to this file.
+rem Builds PCActivity.exe (logs everything that happens on this PC, with a dashboard) next to this file.
 rem Needs Go (https://go.dev/dl).
 cd /d "%~dp0"
 where go >nul 2>nul
@@ -11,11 +11,11 @@ if errorlevel 1 (
 )
 set GOOS=windows
 set GOARCH=amd64
-go build -trimpath -ldflags "-s -w -H windowsgui" -o ClaudeActivity.exe .
+go build -trimpath -ldflags "-s -w -H windowsgui" -o PCActivity.exe .
 if errorlevel 1 (
   echo Build failed.
   pause
   exit /b 1
 )
-echo Built ClaudeActivity.exe - starting it now.
-start "" ClaudeActivity.exe
+echo Built PCActivity.exe - starting it now.
+start "" PCActivity.exe

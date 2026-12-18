@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude Activity</title>
+<title>PC Activity</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23191919'/%3E%3Cpath d='M7 11l6 5-6 5' stroke='%2353c556' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 22h9' stroke='%23efefef' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -275,15 +275,73 @@ pre.code .add { color: #8fdc94; background: rgba(10,172,35,0.12); display: block
   transition: opacity .16s, transform .16s; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,.5);
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- PC Activity additions ---- */
+.menu.wide { width: 440px; max-height: min(78vh, 760px); overflow: auto; padding: 0; }
+.menu.wide .msec { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.menu.wide .msec:last-child { border-bottom: 0; }
+.menu.wide .mrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.menu.wide h5 { margin: 0 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--ink-2); font-weight: 600; }
+.menu .mon { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: start; padding: 6px 2px; cursor: pointer; border-radius: 6px; }
+.mon:hover { background: rgba(255,255,255,0.03); }
+.mon input { margin-top: 3px; accent-color: var(--series-1); }
+.mon .ml { font-size: 13px; }
+.mon .md { grid-column: 2 / 4; font-size: 12px; color: var(--ink-2); line-height: 1.35; }
+.mon .ms { font-size: 11.5px; white-space: nowrap; display: inline-flex; gap: 5px; align-items: center; color: var(--ink-2); }
+.mon .ms i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); display: inline-block; }
+.mon .ms.ok i { background: var(--good); }
+.mon .ms.limited i { background: var(--warning); }
+.mon .ms.error i { background: var(--critical); }
+.mon .ms.error { color: var(--critical-text); }
+.mon.off .ml { color: var(--ink-2); }
+.flist { display: flex; flex-direction: column; gap: 3px; margin: 4px 0 8px; }
+.flist .fi { display: flex; align-items: center; gap: 8px; font: 12px var(--mono); color: var(--ink); background: var(--surface-2); border-radius: 6px; padding: 3px 4px 3px 9px; }
+.flist .fi span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flist .fi.missing span { color: var(--ink-3); }
+.flist .fi button { padding: 0 7px; font-size: 12px; background: transparent; border-color: transparent; color: var(--ink-2); }
+.flist .fi button:hover { color: var(--critical-text); }
+.small { font-size: 12px; padding: 3px 9px; }
+.menu .chk { display: flex; gap: 9px; align-items: flex-start; padding: 5px 2px; font-size: 13px; cursor: pointer; }
+.chk input { margin-top: 3px; accent-color: var(--series-1); }
+.chk small { display: block; color: var(--ink-2); font-size: 12px; }
+.adm { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.adm p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.good-txt { color: var(--good-text); }
+.warn-txt { color: var(--warning); }
+#monBtn.warn .dot { background: var(--warning); }
+
+.ln .pj.cl { color: #e9a27c; background: rgba(231,102,36,0.12); }
+.ln.bg { opacity: .55; }
+.ln .st .late { color: var(--warning); font-size: 11px; border: 1px solid rgba(251,179,21,.4); border-radius: 4px; padding: 0 5px; margin-right: 6px; }
+.k-setting .sig, .k-config .sig { color: var(--violet); } .k-setting .tx, .k-config .tx { color: #cdc4ff; }
+.k-program .sig { color: #6aabf1; } .k-program .tx { color: #c4ced8; }
+.k-install .sig { color: #5cc8b0; } .k-install .tx { color: #bfe6dc; }
+.k-startup .sig { color: #f6cf6e; } .k-startup .tx { color: #ecdcae; }
+.k-file .sig { color: #f0a070; } .k-file .tx { color: #f2d2bd; }
+.k-download .sig { color: #f0a070; } .k-download .tx { color: #f6dcc9; }
+.k-network .sig { color: #7fb6f0; } .k-network .tx { color: #b9c9da; }
+.k-device .sig, .k-power .sig { color: #c39bf5; } .k-device .tx, .k-power .tx { color: #d9c6f7; }
+.k-screen .sig { color: #8b8b8b; } .k-screen .tx { color: #b4b4b4; }
+.k-security .sig { color: var(--critical-text); } .k-security .tx { color: #f2bcbc; }
+.k-resource .sig { color: var(--warning); } .k-resource .tx { color: #e8d6a8; }
+.k-app .sig { color: var(--ink-2); } .k-app .tx { color: var(--ink-2); font-style: italic; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 12.5px; margin: 0; }
+.kv dt { color: var(--ink-2); } .kv dd { margin: 0; font-family: var(--mono); word-break: break-all; }
+.kv dd.old { color: #f19494; } .kv dd.new { color: #8fdc94; }
+pre.code .ctx { display: block; color: #8b928b; }
+pre.code .gap { display: block; color: var(--ink-3); }
+.terminal .tabs { order: 3; flex-basis: 100%; }
+.tile .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sect h4 .muted { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 8px; }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo">&gt;_</span> Claude Activity</div>
+  <div class="brand"><span class="logo">&gt;_</span> PC Activity</div>
   <div class="filters">
     <label>Log <select id="src" title="Which activity log to show"></select></label>
     <button class="ghost" id="addSrc" title="Open another log file or project folder">+ Open log…</button>
-    <label>Session <select id="sess"><option value="">All sessions</option></select></label>
+    <label id="sessWrap" hidden>Claude session <select id="sess"><option value="">All sessions</option></select></label>
     <label>Time <select id="range">
       <option value="all">All time</option>
       <option value="15m">Last 15 minutes</option>
@@ -302,8 +360,9 @@ pre.code .add { color: #8fdc94; background: rgba(10,172,35,0.12); display: block
       <div id="alertList"></div>
       <div class="mfoot"><span id="alertPerm"></span><button class="ghost" id="alertTest" style="padding:3px 9px;font-size:12px">Send a test</button></div>
     </div>
-    <button class="pill" id="globalBtn" title="Log every Claude Code session on this computer"><span class="dot"></span><span id="globalTxt">Global logging…</span></button>
-    <button class="ghost" id="quitBtn" title="Close the dashboard">Quit</button>
+    <button class="pill" id="monBtn" title="What PC Activity watches"><span class="dot"></span><span id="monTxt">Monitoring…</span></button>
+    <div class="menu wide" id="monMenu" hidden></div>
+    <button class="ghost" id="quitBtn" title="Stop PC Activity. Nothing is logged until you start it again.">Stop</button>
   </div>
 </header>
 
@@ -313,7 +372,7 @@ pre.code .add { color: #8fdc94; background: rgba(10,172,35,0.12); display: block
       <h3 id="emptyTitle">No activity logged yet</h3>
       <p id="emptyText"></p>
     </div>
-    <button class="primary" id="emptyBtn">Turn on global logging</button>
+    <button class="primary" id="emptyBtn" hidden></button>
   </section>
 
   <section class="stats" id="stats"></section>
@@ -321,17 +380,17 @@ pre.code .add { color: #8fdc94; background: rgba(10,172,35,0.12); display: block
   <section class="row">
     <div class="card chart-card">
       <div class="card-head">
-        <h2>Tool calls over time</h2>
+        <h2>Activity over time</h2>
         <div style="display:flex;gap:12px;align-items:center">
-          <div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>Commands</span><span><span class="sw" style="background:var(--series-2)"></span>Other tool calls</span></div>
+          <div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>Commands</span><span><span class="sw" style="background:var(--series-2)"></span>Everything else</span></div>
           <button class="ghost" id="tblBtn" style="padding:3px 9px;font-size:12px">Table</button>
         </div>
       </div>
       <div class="chart-body" id="chart"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Top tools</h2><span class="muted" style="font-size:12px">click to filter</span></div>
-      <div class="hbars" id="topTools"></div>
+      <div class="card-head"><h2>Programs opened most</h2><span class="muted" style="font-size:12px">click to filter</span></div>
+      <div class="hbars" id="topProgs"></div>
     </div>
     <div class="card">
       <div class="card-head"><h2>Top commands</h2><span class="muted" style="font-size:12px">click to filter</span></div>
@@ -353,11 +412,12 @@ pre.code .add { color: #8fdc94; background: rgba(10,172,35,0.12); display: block
       <button id="saveTxtBtn" title="Save the shown lines as a text file">Save .txt</button>
       <button id="saveCsvBtn" title="Save the shown lines as a spreadsheet">Save .csv</button>
       <span class="sep"></span>
-      <button id="pauseBtn" title="Stop or resume live updates">❚❚ Pause</button>
+      <button id="pauseBtn" title="Freeze this view. Logging keeps going.">❚❚ Freeze</button>
       <label><input type="checkbox" id="optScroll" checked> Auto-scroll</label>
       <label><input type="checkbox" id="optWrap" checked> Wrap</label>
       <label><input type="checkbox" id="optTime" checked> Time</label>
-      <label><input type="checkbox" id="optProj" checked> Project</label>
+      <label><input type="checkbox" id="optProj" checked> App</label>
+      <label title="Windows' own background programs and services"><input type="checkbox" id="optBg"> Background</label>
       <span class="sep"></span>
       <button class="ghost" id="clearViewBtn" title="Hide the lines shown so far (the log file is kept)">Clear view</button>
       <button class="danger" id="clearLogBtn" title="Empty the log file">Clear log file…</button>
@@ -367,15 +427,30 @@ pre.code .add { color: #8fdc94; background: rgba(10,172,35,0.12); display: block
 
   <section class="row3">
     <div class="card">
-      <div class="card-head"><h2>Slowest commands</h2><span class="muted" style="font-size:12px">click for details</span></div>
-      <div class="hbars" id="slowCmds"></div>
+      <div class="card-head"><h2>Screen time by app</h2><span class="muted" style="font-size:12px" id="screenNote"></span></div>
+      <div class="hbars" id="screenApps"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Most edited files</h2><span class="muted" style="font-size:12px">click to filter</span></div>
+      <div class="card-head"><h2>Programs going online</h2><span class="muted" style="font-size:12px">new places they connect to</span></div>
+      <div class="hbars" id="netApps"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Settings changed most</h2><span class="muted" style="font-size:12px">click to filter</span></div>
+      <div class="hbars" id="topSettings"></div>
+    </div>
+  </section>
+
+  <section class="row3">
+    <div class="card">
+      <div class="card-head"><h2>Most changed files</h2><span class="muted" style="font-size:12px">click to filter</span></div>
       <div class="hbars" id="topFiles"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Token usage</h2><span class="muted" style="font-size:12px" id="tokNote"></span></div>
+      <div class="card-head"><h2>Slowest Claude commands</h2><span class="muted" style="font-size:12px">click for details</span></div>
+      <div class="hbars" id="slowCmds"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Claude token usage</h2><span class="muted" style="font-size:12px" id="tokNote"></span></div>
       <div id="tokens"></div>
     </div>
   </section>
@@ -404,58 +479,63 @@ async function api(path, opts = {}) {
 }
 
 // ------------------------------------------------------------------ prefs
-const PREFS_KEY = "claude-activity-prefs";
-const prefs = Object.assign({ tab: "cmdset", range: "all", scroll: true, wrap: true, time: true, proj: true, alerts: {} }, (() => { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch { return {}; } })());
+const PREFS_KEY = "pc-activity-prefs";
+const prefs = Object.assign({ tab: "cmdset", range: "today", scroll: true, wrap: true, time: true, proj: true, bg: false, alerts: {} }, (() => { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch { return {}; } })());
 function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {} }
 
 // ------------------------------------------------------------------ state
 const S = {
   src: null, gen: -1, last: -1, path: "",
-  events: [], results: new Map(),   // tool_use_id -> {state, id, t}
+  events: [], results: new Map(),   // Claude tool_use_id -> {state, id, t}
   paused: false, busy: false, connected: true, loaded: false,
   tab: prefs.tab, q: "", sess: "", range: prefs.range, clearedAt: -1,
   renderedKey: "", renderedUpTo: -1, visibleCount: 0, statusEls: new Map(),
-  chartTable: false, status: null, selected: -1,
+  chartTable: false, status: null, pc: null, selected: -1,
   usage: [], titles: new Map(),
 };
 
 const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 const SHELL_TOOLS = new Set(["Bash", "PowerShell"]);
-const WEB_TOOLS = new Set(["WebFetch", "WebSearch"]);
 const AGENT_TOOLS = new Set(["Agent", "Task"]);
 const SETTINGS_RE = /(^|[\/\\])(settings(\.local)?\.json|\.mcp\.json|keybindings\.json|managed-settings\.json)$|[\/\\]\.claude[\/\\][^\/\\]*\.json$/i;
-const GIT_RE = /(^|[;&|(]\s*|\s)git\s+[a-z]/i;
 
 // Things worth a second look. Each entry: [pattern, reason].
 const RISKY_CMD = [
   [/\brm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r|-r\s+-f|-f\s+-r|--recursive\s+--force)\b/i, "deletes files recursively"],
   [/Remove-Item\b[^\n]*-Recurse/i, "deletes files recursively"],
   [/\b(rmdir|rd)\s+\/s\b|\bdel\s+\/[sfq]/i, "deletes files"],
-  [/\bsudo\b|\brunas\b/i, "runs as administrator"],
+  [/\bsudo\b|\brunas\b|Start-Process\b[^\n]*-Verb\s+RunAs/i, "runs as administrator"],
   [/\b(curl|wget|iwr|Invoke-WebRequest)\b[^\n|]*\|\s*(sudo\s+)?(ba|z)?sh\b|\biex\b|Invoke-Expression/i, "runs a downloaded script"],
   [/\bgit\s+push\b[^\n]*(--force\b|\s-f\b|--force-with-lease)/i, "force-pushes"],
   [/\bgit\s+(reset\s+--hard|clean\s+-[a-z]*f|checkout\s+--\s|branch\s+-D)\b/i, "throws away git work"],
-  [/\bchmod\s+(-R\s+)?777\b|\bchown\s+-R\b/i, "changes permissions widely"],
+  [/\bchmod\s+(-R\s+)?777\b|\bchown\s+-R\b|\bicacls\b[^\n]*\/grant/i, "changes permissions widely"],
   [/\b(mkfs|fdisk|diskpart|format\s+[a-z]:)|\bdd\s+if=/i, "touches disks"],
-  [/\breg\s+(add|delete)\b|Set-ItemProperty\s+[^\n]*HK(LM|CU)|Set-ExecutionPolicy/i, "changes Windows settings"],
+  [/\breg\s+(add|delete)\b|Set-ItemProperty\s+[^\n]*HK(LM|CU)|Set-ExecutionPolicy|\bbcdedit\b/i, "changes Windows settings"],
   [/\b(npm|pnpm|yarn)\s+publish\b|\bcargo\s+publish\b|\btwine\s+upload\b|\bgh\s+release\s+create\b/i, "publishes a package"],
   [/\b(shutdown|reboot|Stop-Computer|Restart-Computer)\b|\bkill\s+-9\s+-1\b|\btaskkill\b[^\n]*\/f/i, "stops processes or the computer"],
   [/\bDROP\s+(TABLE|DATABASE)\b|\bTRUNCATE\s+TABLE\b/i, "deletes database data"],
+  [/\bnetsh\s+(advfirewall|firewall)\b|Set-MpPreference|Disable-WindowsOptionalFeature|\bsc\s+(create|delete|config)\b/i, "changes security or services"],
 ];
 const SENSITIVE_PATH = /(^|[\/\\\s"'])(\.env(\.[\w.-]+)?|id_rsa|id_ed25519|id_ecdsa|\.npmrc|\.pypirc|\.netrc|credentials(\.json)?|\.git-credentials|secrets?\.(json|ya?ml|toml)|[\w-]+\.pem|[\w-]+\.key)($|[\s"'])|[\/\\]\.(ssh|aws|gnupg|kube)[\/\\]/i;
 
+function cmdRisk(text) {
+  for (const [re, why] of RISKY_CMD) if (re.test(text)) return why;
+  if (SENSITIVE_PATH.test(text)) return "touches a secrets file";
+  return "";
+}
 function riskOf(e) {
+  if (e.src === "pc") return e.risk || (e.kind === "cmd" ? cmdRisk(e.text) : "");
   if (e.event !== "PreToolUse" && e.event !== "PermissionRequest") return "";
-  if (SHELL_TOOLS.has(e.tool)) {
-    for (const [re, why] of RISKY_CMD) if (re.test(e.text)) return why;
-    if (SENSITIVE_PATH.test(e.text)) return "touches a secrets file";
-    return "";
-  }
+  if (SHELL_TOOLS.has(e.tool)) return cmdRisk(e.text);
   if (SENSITIVE_PATH.test(e.path || e.text || "")) return EDIT_TOOLS.has(e.tool) ? "edits a secrets file" : "reads a secrets file";
   return "";
 }
 
+const PC_KIND = { command: "cmd", setting: "setting", config: "config", program: "program", install: "install", startup: "startup", file: "file",
+  download: "download", network: "network", device: "device", power: "power", screen: "screen", security: "security", resource: "resource", error: "error", app: "app" };
+
 function classify(e) {
+  if (e.src === "pc") return PC_KIND[e.cat] || "app";
   switch (e.event) {
     case "ConfigChange": return "settings";
     case "PreToolUse":
@@ -475,30 +555,43 @@ function classify(e) {
 }
 
 const isTool = (e) => e.event === "PreToolUse";
+const isPC = (e) => e.src === "pc";
+const SETTING_KINDS = new Set(["settings", "settingsEdit", "setting", "config"]);
 const TABS = [
-  { id: "cmdset", label: "Commands + settings", title: "commands & settings", test: (e) => e.kind === "cmd" || e.kind === "settings" || e.kind === "settingsEdit" },
-  { id: "cmd", label: "Commands", title: "commands", test: (e) => e.kind === "cmd" },
-  { id: "settings", label: "Settings", title: "settings changes", test: (e) => e.kind === "settings" || e.kind === "settingsEdit" },
-  { id: "prompt", label: "Prompts", title: "prompts", test: (e) => e.kind === "prompt" },
-  { id: "files", label: "Files", title: "file edits", test: (e) => e.kind === "edit" || e.kind === "settingsEdit" },
+  { id: "cmdset", label: "Commands + settings", title: "commands & settings", test: (e) => e.kind === "cmd" || SETTING_KINDS.has(e.kind) },
+  { id: "cmd", label: "Commands", title: "commands, every terminal", test: (e) => e.kind === "cmd" },
+  { id: "settings", label: "Settings", title: "settings & config files", test: (e) => SETTING_KINDS.has(e.kind) },
+  { id: "programs", label: "Programs", title: "programs opened & closed", test: (e) => e.kind === "program" },
+  { id: "files", label: "Files", title: "files & downloads", test: (e) => e.kind === "file" || e.kind === "download" || e.kind === "edit" },
+  { id: "network", label: "Network", title: "network", test: (e) => e.kind === "network" },
+  { id: "installs", label: "Installs & startup", title: "installs, updates & startup", test: (e) => e.kind === "install" || e.kind === "startup" },
+  { id: "devices", label: "Devices & power", title: "devices, power & sign-ins", test: (e) => e.kind === "device" || e.kind === "power" },
+  { id: "screen", label: "Screen time", title: "screen time", test: (e) => e.kind === "screen" },
   { id: "risky", label: "⚠ Risky", title: "risky actions", test: (e) => !!e.risky },
-  { id: "git", label: "Git", title: "git", test: (e) => e.kind === "cmd" && GIT_RE.test(e.text) },
-  { id: "web", label: "Web", title: "web pages & searches", test: (e) => isTool(e) && WEB_TOOLS.has(e.tool) },
-  { id: "agents", label: "Agents & MCP", title: "subagents & MCP tools", test: (e) => e.kind === "agent" || (isTool(e) && (e.tool || "").startsWith("mcp__")) },
-  { id: "tools", label: "All tools", title: "tool calls", test: isTool },
-  { id: "errors", label: "Errors", title: "errors & denials", test: (e) => e.kind === "error" },
+  { id: "security", label: "Security", title: "security", test: (e) => e.kind === "security" },
+  { id: "errors", label: "Problems", title: "crashes, errors & resource hogs", test: (e) => e.kind === "error" || e.kind === "resource" },
+  { id: "claude", label: "Claude Code", title: "claude code", test: (e) => !isPC(e) },
   { id: "all", label: "Everything", title: "everything", test: null },
 ];
 const tabById = Object.fromEntries(TABS.map((t) => [t.id, t]));
 if (!tabById[S.tab]) S.tab = "cmdset";
 
-const SIG = { cmd: "$", settings: "⚙", settingsEdit: "⚙", prompt: "›", edit: "✎", tool: "◆", agent: "◇", result: "↳", error: "✗", session: "●", message: "✳", permission: "?", other: "·" };
+const SIG = { cmd: "$", settings: "⚙", settingsEdit: "⚙", setting: "⚙", config: "≡", prompt: "›", edit: "✎", tool: "◆", agent: "◇", result: "↳", error: "✗",
+  session: "●", message: "✳", permission: "?", other: "·", program: "▶", install: "⇩", startup: "↑", file: "▤", download: "⇣", network: "⇄",
+  device: "⌁", power: "⏻", screen: "◷", security: "⛨", resource: "▲", app: "●" };
+function sigOf(e) {
+  if (e.kind === "program" && e.event === "ProcessEnd") return "■";
+  if (e.kind === "install" && /Uninstall|Removed/.test(e.event)) return "⇧";
+  return SIG[e.kind] || "·";
+}
 
 function project(e) {
   if (!e.cwd) return "";
   const parts = e.cwd.split(/[\/\\]+/).filter(Boolean);
   return parts[parts.length - 1] || e.cwd;
 }
+// the little grey tag in front of a line: the app for PC events, the project for Claude
+function where(e) { return isPC(e) ? (e.app || "") : (project(e) ? "claude · " + project(e) : "claude"); }
 
 function settingsText(t) {
   try {
@@ -509,18 +602,19 @@ function settingsText(t) {
 }
 
 function label(e) {
+  if (isPC(e)) return e.text;
   switch (e.kind) {
     case "cmd": return e.text;
-    case "settings": return "settings changed: " + settingsText(e.text);
-    case "settingsEdit": return e.tool + " " + (e.path || e.text) + "   (settings file)";
+    case "settings": return "Claude settings changed: " + settingsText(e.text);
+    case "settingsEdit": return "Claude " + e.tool + " " + (e.path || e.text) + "   (settings file)";
     case "prompt": return "you: " + e.text;
     case "edit": case "tool": return e.tool + "  " + e.text;
     case "agent": return isTool(e) ? e.tool + "  " + e.text : e.event + (e.text ? "  " + e.text : "");
     case "result": return e.tool + " finished  " + e.text;
     case "error": return (e.tool ? e.tool + " " : "") + e.event + ":  " + e.text;
-    case "session": return e.event === "SessionStart" ? "session started  " + e.text : "session ended  " + e.text;
+    case "session": return e.event === "SessionStart" ? "Claude session started  " + e.text : "Claude session ended  " + e.text;
     case "message": return "claude: " + e.text;
-    case "permission": return "asks permission: " + e.tool + "  " + e.text;
+    case "permission": return "Claude asks permission: " + e.tool + "  " + e.text;
     default: return e.event + (e.text ? "  " + e.text : "");
   }
 }
@@ -531,6 +625,7 @@ function toolState(e) {
   return r ? r.state : "run";
 }
 function duration(e) {
+  if (isPC(e)) return e.dur || null;
   if (!e.tuid || !isTool(e)) return null;
   const r = S.results.get(e.tuid);
   return r && r.t >= e.t ? r.t - e.t : null;
@@ -556,8 +651,14 @@ function fmtDur(ms) {
   if (ms == null) return "";
   if (ms < 1000) return ms + "ms";
   if (ms < 60000) return (ms / 1000).toFixed(ms < 10000 ? 1 : 0) + "s";
-  const m = Math.floor(ms / 60000), s = Math.round((ms % 60000) / 1000);
-  return m + "m " + pad(s) + "s";
+  if (ms < 3600e3) { const m = Math.floor(ms / 60000), s = Math.round((ms % 60000) / 1000); return m + "m " + pad(s) + "s"; }
+  return fmtHM(ms);
+}
+function fmtHM(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return Math.round(ms / 1000) + "s";
+  if (m < 60) return m + "m";
+  return Math.floor(m / 60) + "h " + pad(m % 60) + "m";
 }
 function fmtK(n) {
   if (n >= 1e9) return (n / 1e9).toFixed(n >= 1e10 ? 0 : 1) + "B";
@@ -565,6 +666,13 @@ function fmtK(n) {
   if (n >= 1e4) return Math.round(n / 1e3) + "K";
   if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
   return String(n);
+}
+function fmtBytes(n) {
+  if (typeof n !== "number") return "";
+  if (n >= 1 << 30) return (n / (1 << 30)).toFixed(1) + " GB";
+  if (n >= 1 << 20) return (n / (1 << 20)).toFixed(1) + " MB";
+  if (n >= 1 << 10) return Math.round(n / (1 << 10)) + " KB";
+  return n + " bytes";
 }
 function rangeStart() {
   const now = Date.now();
@@ -577,10 +685,10 @@ function rangeStart() {
     default: return null;
   }
 }
+const RANGE_TXT = { all: "all time", "15m": "last 15 min", "1h": "last hour", today: "today", "24h": "last 24 hours", "7d": "last 7 days" };
 const nf = (n) => n.toLocaleString();
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const baseName = (p) => (p || "").split(/[\/\\]/).pop();
-// "notes-api/README.md", "notes-api/.claude/settings.json": enough of the path to tell same-named files apart
 const shortPath = (p) => {
   const parts = (p || "").split(/[\/\\]/).filter(Boolean);
   const n = parts.length > 2 && parts[parts.length - 2].startsWith(".") ? 3 : 2;
@@ -589,13 +697,14 @@ const shortPath = (p) => {
 
 // ------------------------------------------------------------------ filters
 function inScope(e, rs) {
+  if (e.bg && !prefs.bg) return false;
   if (S.sess && e.session !== S.sess) return false;
   if (rs !== null && !(e.t >= rs)) return false;
   return true;
 }
 function matchQ(e, q) {
   if (!q) return true;
-  return (e._hay || (e._hay = (label(e) + " " + (e.tool || "") + " " + e.event + " " + (e.cwd || "") + " " + (e.risky || "")).toLowerCase())).includes(q);
+  return (e._hay || (e._hay = (label(e) + " " + (e.tool || "") + " " + e.event + " " + (e.cwd || "") + " " + (e.app || "") + " " + (e.path || "") + " " + (e.risky || "")).toLowerCase())).includes(q);
 }
 function visible(e, rs, test, q) {
   if (e.id <= S.clearedAt) return false;
@@ -624,37 +733,60 @@ function ingest(list, live) {
 }
 
 // ------------------------------------------------------------------ stats
+const bump = (m, k, by = 1) => { if (k) m.set(k, (m.get(k) || 0) + by); };
 function computeStats() {
   const rs = rangeStart();
-  const st = { total: 0, cmd: 0, cmdFail: 0, settings: 0, settingsCfg: 0, settingsEdit: 0, prompts: 0, edits: 0, files: new Map(),
-    tools: 0, toolNames: new Map(), errors: 0, denied: 0, perms: 0, sessions: new Set(), last: 0, cmdNames: new Map(), scoped: [],
-    risky: 0, riskySecrets: 0, slow: [], tabCounts: {} };
+  const st = { total: 0, last: 0, tabCounts: {}, all: [],
+    cmd: 0, cmdPC: 0, cmdClaude: 0, cmdFail: 0, shells: new Map(), cmdNames: new Map(),
+    settings: 0, setWin: 0, setCfg: 0, setClaude: 0, setByApp: new Map(),
+    opened: 0, progs: new Map(), screen: 0, away: 0, screenApps: new Map(),
+    files: 0, downloads: 0, fileMap: new Map(), net: 0, conns: 0, netApps: new Map(), netDest: new Map(),
+    installs: 0, updates: 0, startup: 0, dev: 0, power: 0, signins: 0,
+    security: 0, secThreats: 0, risky: 0, errors: 0, crashes: 0, hogs: 0,
+    claude: 0, prompts: 0, sessions: new Set(), slow: [], late: 0 };
   for (const t of TABS) st.tabCounts[t.id] = 0;
   for (const e of S.events) {
     if (!inScope(e, rs)) continue;
     st.total++;
     for (const t of TABS) if (!t.test || t.test(e)) st.tabCounts[t.id]++;
-    if (e.session) st.sessions.add(e.session);
     if (e.t > st.last) st.last = e.t;
-    if (e.risky) { st.risky++; if (/secrets/.test(e.risky)) st.riskySecrets++; }
-    if (isTool(e)) {
-      st.tools++; st.scoped.push(e);
-      const n = e.tool || "?"; st.toolNames.set(n, (st.toolNames.get(n) || 0) + 1);
-    }
+    if (e.kind !== "result") st.all.push(e);
+    if (e.risky) st.risky++;
+    if (e.late) st.late++;
+    if (!isPC(e)) { st.claude++; if (e.session) st.sessions.add(e.session); }
     switch (e.kind) {
       case "cmd": {
         st.cmd++;
-        if (toolState(e) === "fail") st.cmdFail++;
-        const d = duration(e); if (d != null) st.slow.push([e, d]);
-        const w = cmdWord(e.text); if (w) st.cmdNames.set(w, (st.cmdNames.get(w) || 0) + 1);
+        if (isPC(e)) { st.cmdPC++; bump(st.shells, e.app); }
+        else {
+          st.cmdClaude++;
+          if (toolState(e) === "fail") st.cmdFail++;
+          const d = duration(e); if (d != null) st.slow.push([e, d]);
+        }
+        bump(st.cmdNames, cmdWord(e.text));
         break;
       }
-      case "settings": st.settings++; st.settingsCfg++; break;
-      case "settingsEdit": st.settings++; st.settingsEdit++; st.edits++; st.files.set(e.path, (st.files.get(e.path) || 0) + 1); break;
-      case "edit": st.edits++; if (e.path) st.files.set(e.path, (st.files.get(e.path) || 0) + 1); break;
+      case "setting": st.settings++; st.setWin++; bump(st.setByApp, e.app || "Windows"); break;
+      case "config": st.settings++; st.setCfg++; bump(st.setByApp, e.app || baseName(e.path)); break;
+      case "settings": st.settings++; st.setClaude++; bump(st.setByApp, "Claude Code"); break;
+      case "settingsEdit": st.settings++; st.setClaude++; bump(st.setByApp, "Claude Code"); bump(st.fileMap, e.path); break;
+      case "program": if (e.event === "ProcessStart") { st.opened++; bump(st.progs, e.app); } break;
+      case "screen":
+        if (e.event === "AppUsed") { st.screen += e.dur || 0; bump(st.screenApps, e.app || "?", e.dur || 0); }
+        else if (e.event === "Away") st.away += e.dur || 0;
+        break;
+      case "file": st.files++; if (e.path) bump(st.fileMap, e.path); break;
+      case "download": st.files++; st.downloads++; break;
+      case "edit": st.files++; if (e.path) bump(st.fileMap, e.path); break;
+      case "network": st.net++; if (e.event === "Connection") { st.conns++; bump(st.netApps, e.app || "?"); } break;
+      case "install": st.installs++; if (/Update/.test(e.event)) st.updates++; break;
+      case "startup": st.startup++; break;
+      case "device": st.dev++; break;
+      case "power": st.power++; if (/SignedIn|Unlocked/.test(e.event)) st.signins++; break;
+      case "security": st.security++; if (/Threat|Malware|Detected/i.test(e.event)) st.secThreats++; break;
+      case "error": st.errors++; if (isPC(e)) st.crashes++; break;
+      case "resource": st.hogs++; break;
       case "prompt": st.prompts++; break;
-      case "error": st.errors++; if (e.event === "PermissionDenied") st.denied++; break;
-      case "permission": st.perms++; break;
     }
   }
   st.tok = tokenStats(rs);
@@ -667,7 +799,7 @@ function tokenStats(rs) {
     if (S.sess && u.session !== S.sess) continue;
     if (!u.found) { t.missing++; continue; }
     t.sessions++;
-    let s = { session: u.session, title: u.title, total: 0, out: 0 };
+    const s = { session: u.session, title: u.title, total: 0, out: 0 };
     for (const m of u.msgs) {
       if (rs !== null && m[0] < rs) continue;
       t.in += m[1]; t.out += m[2]; t.cr += m[3]; t.cw += m[4]; t.msgs++;
@@ -688,31 +820,52 @@ function cmdWord(cmd) {
   for (const s of seg) {
     const toks = s.split(/\s+/).filter((t) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(t));
     let w = toks[0] || "";
-    if (w === "cd" || w === "export" || w === "set") continue;
+    if (/^(cd|export|set|Set-Location|sl|pushd|popd|cls|clear)$/i.test(w)) continue;
     if ((w === "sudo" || w === "npx" || w === "time" || w === "env") && toks[1]) w = w + " " + toks[1];
-    w = w.replace(/^["'(]+|["')]+$/g, "");
+    w = w.replace(/^["'(&]+|["')]+$/g, "");
     const base = w.split(/[\/\\]/).pop();
     if (base) return base.length > 40 ? base.slice(0, 40) + "…" : base;
   }
   return "";
 }
 
+const pl = (n, one, many) => nf(n) + " " + (n === 1 ? one : many || one + "s");
+const topOf = (map, n = 8) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+
+function monSummary() {
+  const p = S.pc;
+  if (!p) return null;
+  const mons = p.monitors || [];
+  const on = mons.filter((m) => m.on && (m.state === "ok" || m.state === "limited"));
+  return { on: on.length, total: mons.length, limited: mons.filter((m) => m.on && m.state === "limited").length,
+    broken: mons.filter((m) => m.on && m.state === "error").length };
+}
+
 function renderStats(st) {
-  const tk = st.tok;
+  const tk = st.tok, ms = monSummary();
+  const ok = (s) => `<span class="ok">✓ ${s}</span>`, warn = (s) => `<span class="warn">⚠ ${s}</span>`, bad = (s) => `<span class="bad">✗ ${s}</span>`;
+  const shells = topOf(st.shells, 2).map(([k]) => k).join(", ");
+  const topApp = topOf(st.screenApps, 1)[0];
   const tiles = [
-    { tab: "all", ico: "Σ", lbl: "Total events", num: nf(st.total), sub: st.total ? "last activity " + fmtAgo(st.last) : "nothing yet" },
-    { tab: "cmd", ico: "$", lbl: "Commands run", num: nf(st.cmd), sub: st.cmd ? (st.cmdFail ? `<span class="bad">✗ ${nf(st.cmdFail)} failed</span>` : `<span class="ok">✓ none failed</span>`) : "" },
-    { tab: "settings", ico: "⚙", lbl: "Settings changes", num: nf(st.settings), sub: st.settings ? `${nf(st.settingsCfg)} detected · ${nf(st.settingsEdit)} file edits` : "" },
-    { tab: "prompt", ico: "›", lbl: "Prompts sent", num: nf(st.prompts), sub: "" },
-    { tab: "files", ico: "✎", lbl: "File edits", num: nf(st.edits), sub: st.edits ? nf(st.files.size) + " different files" : "" },
-    { tab: "tools", ico: "◆", lbl: "Tool calls", num: nf(st.tools), sub: st.tools ? nf(st.toolNames.size) + " different tools" : "" },
-    { tab: "errors", ico: "✗", lbl: "Errors & denials", num: nf(st.errors), sub: st.errors || st.perms ? `${nf(st.denied)} denied · ${nf(st.perms)} permission asks` : "" },
-    { tab: "risky", ico: "⚠", lbl: "Risky actions", num: nf(st.risky), sub: st.risky ? `<span class="warn">⚠ ${nf(st.risky - st.riskySecrets)} commands · ${nf(st.riskySecrets)} secrets files</span>` : `<span class="ok">✓ none spotted</span>` },
-    { tab: null, ico: "#", lbl: "Tokens used", num: tk.msgs ? fmtK(tk.total) : "—", sub: tk.msgs ? `${fmtK(tk.out)} written · ${fmtK(tk.cr)} from cache` : (S.usage.length ? "transcripts not on this computer" : "") , go: "tokens" },
-    { tab: null, ico: "●", lbl: "Sessions", num: nf(st.sessions.size), sub: S.sess ? "filtered to one session" : "", go: "sess" },
+    { tab: "all", ico: "Σ", lbl: "Total events", num: nf(st.total), sub: st.total ? "last one " + fmtAgo(st.last) + (st.late ? " · " + nf(st.late) + " while off" : "") : "nothing yet" },
+    { tab: "cmd", ico: "$", lbl: "Commands run", num: nf(st.cmd), sub: st.cmd ? (st.cmdPC ? nf(st.cmdPC) + " in " + esc(shells || "terminals") : "") + (st.cmdPC && st.cmdClaude ? " · " : "") + (st.cmdClaude ? nf(st.cmdClaude) + " by Claude" : "") : "" },
+    { tab: "settings", ico: "⚙", lbl: "Settings changed", num: nf(st.settings), sub: st.settings ? [st.setWin && nf(st.setWin) + " Windows", st.setCfg && pl(st.setCfg, "config file"), st.setClaude && nf(st.setClaude) + " Claude"].filter(Boolean).join(" · ") : "" },
+    { tab: "programs", ico: "▶", lbl: "Programs opened", num: nf(st.opened), sub: st.opened ? pl(st.progs.size, "different program") : "" },
+    { tab: "screen", ico: "◷", lbl: "Screen time", num: st.screen ? fmtHM(st.screen) : "—", sub: topApp ? "most: " + esc(topApp[0]) + " " + fmtHM(topApp[1]) : "" },
+    { tab: "files", ico: "▤", lbl: "Files changed", num: nf(st.files), sub: st.files ? nf(st.downloads) + " download" + (st.downloads === 1 ? "" : "s") : "" },
+    { tab: "network", ico: "⇄", lbl: "Network", num: nf(st.net), sub: st.net ? pl(st.conns, "new connection") + " · " + pl(st.netApps.size, "program") : "" },
+    { tab: "installs", ico: "⇩", lbl: "Installs & startup", num: nf(st.installs + st.startup), sub: st.installs + st.startup ? `${nf(st.installs)} installs/updates · ${nf(st.startup)} startup` : "" },
+    { tab: "devices", ico: "⏻", lbl: "Devices & power", num: nf(st.dev + st.power), sub: st.dev + st.power ? `${pl(st.dev, "device")} · ${pl(st.signins, "sign-in")}` : "" },
+    { tab: "security", ico: "⛨", lbl: "Security", num: nf(st.security), sub: st.security ? (st.secThreats ? bad(nf(st.secThreats) + (st.secThreats === 1 ? " threat" : " threats")) : warn(nf(st.security) + " to look at")) : ok("nothing flagged") },
+    { tab: "risky", ico: "⚠", lbl: "Risky actions", num: nf(st.risky), sub: st.risky ? warn("worth a second look") : ok("none spotted") },
+    { tab: "errors", ico: "✗", lbl: "Problems", num: nf(st.errors + st.hogs), sub: st.errors + st.hogs ? `${pl(st.crashes, "crash", "crashes")} · ${pl(st.hogs, "resource hog")}` : ok("none") },
+    { tab: "claude", ico: "✳", lbl: "Claude Code", num: nf(st.claude), sub: st.claude ? `${pl(st.prompts, "prompt")} · ${pl(st.sessions.size, "session")}` : "" },
+    { tab: null, ico: "#", lbl: "Claude tokens", num: tk.msgs ? fmtK(tk.total) : "—", sub: tk.msgs ? `${fmtK(tk.out)} written · ${fmtK(tk.cr)} from cache` : "", go: "tokens" },
+    { tab: null, ico: "◉", lbl: "Monitors on", num: ms ? `${ms.on}/${ms.total}` : "—", go: "mon",
+      sub: !ms ? "" : S.pc.paused ? warn("logging paused") : ms.broken ? bad(ms.broken + " not working") : ms.limited ? warn(ms.limited + " limited") : ok(S.pc.elevated ? "running as admin" : "all good") },
   ];
   $("stats").innerHTML = tiles.map((t) => `
-    <button class="tile${t.tab === S.tab && t.tab !== "all" ? " active" : ""}" data-tab="${t.tab || ""}" data-go="${t.go || ""}" title="${t.tab ? "Show these in the terminal" : t.go === "sess" ? "Pick one in the Session menu" : "See Token usage below"}">
+    <button class="tile${t.tab === S.tab && t.tab !== "all" ? " active" : ""}" data-tab="${t.tab || ""}" data-go="${t.go || ""}" title="${t.tab ? "Show these in the terminal" : t.go === "mon" ? "Choose what's monitored" : "See Claude token usage below"}">
       <span class="lbl"><span class="ico">${t.ico}</span>${t.lbl}</span>
       <span class="num">${t.num}</span>
       <span class="sub">${t.sub}</span>
@@ -736,11 +889,13 @@ function bucketLabel(t, size) {
 }
 
 function renderChart(st) {
-  const pts = st.scoped.filter((e) => !isNaN(e.t));
+  const pts = st.all.filter((e) => !isNaN(e.t));
   const el = $("chart");
-  if (!pts.length) { chartBuckets = []; el.innerHTML = `<div class="nodata">No tool calls in this time range yet</div>`; return; }
-  const t1 = S.range === "all" ? Math.max(...pts.map((e) => e.t)) : Date.now();
-  let t0 = rangeStart() ?? Math.min(...pts.map((e) => e.t));
+  if (!pts.length) { chartBuckets = []; el.innerHTML = `<div class="nodata">Nothing logged in this time range yet</div>`; return; }
+  let tmax = -Infinity, tmin = Infinity;
+  for (const e of pts) { if (e.t > tmax) tmax = e.t; if (e.t < tmin) tmin = e.t; }
+  const t1 = S.range === "all" ? tmax : Date.now();
+  let t0 = rangeStart() ?? tmin;
   if (t1 - t0 < 60e3) t0 = t1 - 10 * 60e3;
   const size = STEPS.find((s) => (t1 - t0) / s <= 40) || STEPS[STEPS.length - 1];
   t0 = Math.floor(t0 / size) * size;
@@ -752,7 +907,7 @@ function renderChart(st) {
   }
   chartBuckets = b;
   if (S.chartTable) {
-    el.innerHTML = `<div class="tbl-wrap"><table class="data"><thead><tr><th>Period starting</th><th>Commands</th><th>Other tool calls</th><th>Total</th></tr></thead><tbody>${
+    el.innerHTML = `<div class="tbl-wrap"><table class="data"><thead><tr><th>Period starting</th><th>Commands</th><th>Everything else</th><th>Total</th></tr></thead><tbody>${
       b.filter((x) => x.c + x.o).map((x) => `<tr><td>${esc(bucketLabel(x.t, size))}</td><td>${nf(x.c)}</td><td>${nf(x.o)}</td><td>${nf(x.c + x.o)}</td></tr>`).join("")
     }</tbody></table></div>`;
     return;
@@ -790,7 +945,7 @@ $("chart").addEventListener("mousemove", (ev) => {
   const end = new Date(x.t + x.size);
   showTip(`<div class="t">${esc(bucketLabel(x.t, x.size))} – ${pad(end.getHours())}:${pad(end.getMinutes())}</div>
     <div class="r"><span><span class="sw" style="background:var(--series-1)"></span>Commands</span><b>${nf(x.c)}</b></div>
-    <div class="r"><span><span class="sw" style="background:var(--series-2)"></span>Other tool calls</span><b>${nf(x.o)}</b></div>
+    <div class="r"><span><span class="sw" style="background:var(--series-2)"></span>Everything else</span><b>${nf(x.o)}</b></div>
     <div class="r" style="margin-top:4px;color:var(--ink-2)"><span>Total</span><span>${nf(x.c + x.o)}</span></div>`, ev.clientX, ev.clientY);
 });
 $("chart").addEventListener("mouseleave", hideTip);
@@ -803,21 +958,28 @@ function renderBars(el, items, onPick, emptyText = "Nothing yet") {
   el.innerHTML = items.map((i, n) => `<div class="hbar" data-n="${n}" title="${esc(i.title || i.key)}"><span class="name">${i.name ?? esc(i.key)}</span><span class="track"><span class="fill" style="width:${(i.value / max) * 100}%"></span></span><span class="val">${i.valText ?? nf(i.value)}</span></div>`).join("");
   el.onclick = (ev) => { const h = ev.target.closest(".hbar"); if (h) onPick(items[+h.dataset.n]); };
 }
-const topOf = (map, n = 8) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
 
 function renderInsights(st) {
-  renderBars($("topTools"), topOf(st.toolNames).map(([k, v]) => ({ key: k, value: v })), (i) => { S.tab = "tools"; setSearch(i.key); });
-  renderBars($("topCmds"), topOf(st.cmdNames).map(([k, v]) => ({ key: k, value: v })), (i) => { S.tab = "cmd"; setSearch(i.key); });
+  const onWin = !S.pc || S.pc.platform === "windows";
+  renderBars($("topProgs"), topOf(st.progs).map(([k, v]) => ({ key: k, value: v })), (i) => { S.tab = "programs"; setSearch(i.key); },
+    onWin ? "No programs opened yet" : "Programs are tracked on Windows");
+  renderBars($("topCmds"), topOf(st.cmdNames).map(([k, v]) => ({ key: k, value: v })), (i) => { S.tab = "cmd"; setSearch(i.key); }, "No commands yet");
+  $("screenNote").textContent = st.screen ? fmtHM(st.screen) + " in total" + (st.away ? " · away " + fmtHM(st.away) : "") : "";
+  renderBars($("screenApps"), topOf(st.screenApps).map(([k, v]) => ({ key: k, value: v, valText: fmtHM(v), title: k + " — " + fmtDur(v) })),
+    (i) => { S.tab = "screen"; setSearch(i.key); }, onWin ? "No screen time yet. It's logged as you switch apps." : "Screen time is tracked on Windows");
+  renderBars($("netApps"), topOf(st.netApps).map(([k, v]) => ({ key: k, value: v })), (i) => { S.tab = "network"; setSearch(i.key); },
+    onWin ? "No connections yet" : "Connections are tracked on Windows");
+  renderBars($("topSettings"), topOf(st.setByApp).map(([k, v]) => ({ key: k, value: v })), (i) => { S.tab = "settings"; setSearch(i.key === "Claude Code" ? "claude" : i.key); }, "No settings changed yet");
+  const tf = topOf(st.fileMap), dup = {};
+  for (const [k] of tf) dup[baseName(k)] = (dup[baseName(k)] || 0) + 1;
+  renderBars($("topFiles"), tf.map(([k, v]) => ({ key: k, value: v, name: esc(dup[baseName(k)] > 1 ? shortPath(k) : baseName(k)), title: k })),
+    (i) => { S.tab = "files"; setSearch(baseName(i.key)); }, "No file changes yet. Choose folders under Monitoring.");
   const slow = st.slow.sort((a, b) => b[1] - a[1]).slice(0, 8);
   renderBars($("slowCmds"), slow.map(([e, d]) => {
     const s = toolState(e);
     return { key: e.text, e, value: d, valText: fmtDur(d), title: e.text + " — " + fmtDur(d),
       name: `<span class="st ${s}">${STATE_TXT[s] || ""}</span>${esc(e.text)}` };
-  }), (i) => openDrawer(i.e.id), "No finished commands yet");
-  const tf = topOf(st.files), dup = {};
-  for (const [k] of tf) dup[baseName(k)] = (dup[baseName(k)] || 0) + 1;
-  renderBars($("topFiles"), tf.map(([k, v]) => ({ key: k, value: v, name: esc(dup[baseName(k)] > 1 ? shortPath(k) : baseName(k)), title: k })),
-    (i) => { S.tab = "files"; setSearch(baseName(i.key)); }, "No file edits yet");
+  }), (i) => openDrawer(i.e.id), "No finished Claude commands yet");
   renderTokens(st.tok);
 }
 
@@ -825,7 +987,7 @@ function renderTokens(t) {
   const el = $("tokens");
   $("tokNote").textContent = t.msgs ? `${nf(t.msgs)} replies` : "";
   if (!t.msgs) {
-    el.innerHTML = `<div class="hbars"><div class="none">${S.usage.length && t.missing ? "This log's session transcripts aren't on this computer." : "No token data yet. It comes from Claude Code's session transcripts."}</div></div>`;
+    el.innerHTML = `<div class="hbars"><div class="none">${S.usage.length && t.missing ? "This log's Claude transcripts aren't on this computer." : "No Claude Code token data yet."}</div></div>`;
     return;
   }
   el.innerHTML = `<div class="tok-grid">
@@ -846,29 +1008,30 @@ const term = $("term");
 
 function stHTML(el, e) {
   const s = toolState(e);
-  if (!s) return;
   const d = duration(e);
-  el.className = "st " + s;
-  el.innerHTML = (d != null ? `<span class="du">${fmtDur(d)}</span>` : "") + STATE_TXT[s];
-  el.title = STATE_LONG[s] + (d != null ? " in " + fmtDur(d) : "");
+  if (!s && d == null && !e.late) return;
+  el.className = "st" + (s ? " " + s : "");
+  el.innerHTML = (e.late ? `<span class="late">while off</span>` : "") + (d != null ? `<span class="du">${fmtDur(d)}</span>` : "") + (s ? STATE_TXT[s] : "");
+  el.title = (e.late ? "Happened while PC Activity wasn't running; found when it started. " : "") + (s ? STATE_LONG[s] : "") + (d != null ? (s ? " in " : "lasted ") + fmtDur(d) : "");
 }
 
 function lineEl(e) {
   const d = document.createElement("div");
-  d.className = "ln k-" + e.kind + (e.id === S.selected ? " sel" : "") + (e.risky ? " risky" : "");
+  d.className = "ln k-" + e.kind + (e.id === S.selected ? " sel" : "") + (e.risky ? " risky" : "") + (e.bg ? " bg" : "");
   d.dataset.id = e.id;
   const ts = document.createElement("span"); ts.className = "ts"; ts.textContent = fmtClock(e.t);
-  const pj = document.createElement("span"); pj.className = "pj"; pj.textContent = project(e) || "—"; pj.title = e.cwd || "";
-  const sig = document.createElement("span"); sig.className = "sig"; sig.textContent = SIG[e.kind] || "·";
+  const pj = document.createElement("span"); pj.className = "pj" + (isPC(e) ? "" : " cl"); pj.textContent = where(e) || "—"; pj.title = e.path || e.cwd || e.app || "";
+  const sig = document.createElement("span"); sig.className = "sig"; sig.textContent = sigOf(e);
   const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = label(e);
   if (e.risky) { const r = document.createElement("span"); r.className = "rk"; r.textContent = "⚠ " + e.risky; tx.append(r); }
   const st = document.createElement("span"); st.className = "st";
-  if (toolState(e)) { stHTML(st, e); S.statusEls.set(e.tuid, { el: st, e }); }
+  stHTML(st, e);
+  if (toolState(e)) S.statusEls.set(e.tuid, { el: st, e });
   d.append(ts, pj, sig, tx, st);
   return d;
 }
 
-function termKey() { return [S.src, S.gen, S.tab, S.q, S.sess, S.range, S.clearedAt].join("|"); }
+function termKey() { return [S.src, S.gen, S.tab, S.q, S.sess, S.range, S.clearedAt, prefs.bg].join("|"); }
 
 function renderTerminal() {
   const key = termKey();
@@ -926,11 +1089,11 @@ $("stats").onclick = (ev) => {
   const b = ev.target.closest(".tile"); if (!b) return;
   if (b.dataset.tab) { setTab(b.dataset.tab); term.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
   else if (b.dataset.go === "tokens") $("tokens").scrollIntoView({ behavior: "smooth", block: "center" });
-  else $("sess").focus();
+  else if (b.dataset.go === "mon") { ev.stopPropagation(); openMonMenu(); }
 };
 term.onclick = (ev) => { const ln = ev.target.closest(".ln"); if (ln && !getSelection().toString()) openDrawer(+ln.dataset.id); };
 
-// ------------------------------------------------------------------ sessions
+// ------------------------------------------------------------------ Claude sessions
 let sessSig = "";
 const sessInfo = new Map();
 function sessLabel(id) { const s = sessInfo.get(id); return s ? (s.proj || "session") + " · " + fmtClock(s.first) : id.slice(0, 8); }
@@ -942,12 +1105,13 @@ function renderSessions() {
     if (!s) { s = { id: e.session, first: e.t, last: e.t, n: 0, proj: project(e) }; sessInfo.set(e.session, s); }
     s.n++; if (e.t > s.last) s.last = e.t; if (!s.proj) s.proj = project(e);
   }
+  $("sessWrap").hidden = sessInfo.size === 0;
   const list = [...sessInfo.values()].sort((a, b) => b.last - a.last);
   const sig = list.map((s) => s.id + ":" + s.n + ":" + (S.titles.get(s.id) || "")).join(",");
   if (sig === sessSig) return;
   sessSig = sig;
   const sel = $("sess");
-  sel.innerHTML = `<option value="">All sessions (${nf(list.length)})</option>` + list.map((s) => {
+  sel.innerHTML = `<option value="">All (${nf(list.length)})</option>` + list.map((s) => {
     const title = S.titles.get(s.id);
     return `<option value="${esc(s.id)}">${esc((title ? title + " · " : "") + (s.proj || "session") + " · " + fmtClock(s.first) + " · " + nf(s.n) + " events")}</option>`;
   }).join("");
@@ -970,18 +1134,21 @@ function update() {
 function setSearch(v) { $("q").value = v; S.q = v; update(); }
 
 function renderBanner() {
-  const box = $("empty");
-  const st = S.status;
-  if (st && !st.installed) {
+  const box = $("empty"), btn = $("emptyBtn"), p = S.pc;
+  btn.hidden = true; btn.onclick = null;
+  if (p && p.paused) {
     box.hidden = false;
-    $("emptyTitle").textContent = S.events.length ? "Global logging is off" : "No activity logged yet";
-    $("emptyText").innerHTML = `Turn on <b>global logging</b> to record everything Claude Code does on this computer, in every project: every command, prompt, file edit and settings change. Or use <b>+ Open log…</b> to open a project's <code>.claude/logs/activity.jsonl</code>.`;
-    $("emptyBtn").hidden = false;
-  } else if (st && !S.events.length) {
+    $("emptyTitle").textContent = "Logging is paused";
+    $("emptyText").textContent = "Nothing on this PC is being recorded right now. Claude Code sessions are still logged if their hooks are on.";
+    btn.hidden = false; btn.textContent = "Resume logging"; btn.onclick = () => setPC({ paused: false });
+  } else if (p && p.platform !== "windows" && S.src === "global" && !S.events.some(isPC)) {
     box.hidden = false;
     $("emptyTitle").textContent = "Waiting for activity…";
-    $("emptyText").innerHTML = `Global logging is on. Start (or restart) a Claude Code session and its activity shows up here live. Reading <code>${esc(S.path || st.globalLog || "")}</code>.`;
-    $("emptyBtn").hidden = true;
+    $("emptyText").textContent = "Most monitors only work on Windows. Here, PC Activity records terminal commands and config file changes.";
+  } else if (!S.events.length && S.loaded) {
+    box.hidden = false;
+    $("emptyTitle").textContent = "Waiting for activity…";
+    $("emptyText").innerHTML = `Use your PC as usual: commands, programs, settings and the rest show up here live. Reading <code>${esc(S.path || "")}</code>.`;
   } else {
     box.hidden = true;
   }
@@ -989,33 +1156,38 @@ function renderBanner() {
 
 // ------------------------------------------------------------------ alerts
 const ALERTS = [
+  { id: "risky", label: "Something risky (a startup program, new service, downloaded program, risky command…)", test: (e) => !!e.risky,
+    msg: (e) => ["⚠ " + e.risky, label(e)] },
+  { id: "security", label: "A security warning (Windows Security, failed sign-ins, firewall)", test: (e) => e.kind === "security",
+    msg: (e) => ["Security: " + e.event.replace(/([a-z])([A-Z])/g, "$1 $2"), e.text] },
+  { id: "install", label: "A program is installed or removed", test: (e) => e.kind === "install" && /Installed|Uninstalled/.test(e.event),
+    msg: (e) => [e.event === "Installed" ? "Program installed" : "Program removed", e.text] },
+  { id: "usb", label: "A USB device or drive is plugged in", test: (e) => e.kind === "device" && /Connected|Added|Inserted/.test(e.event),
+    msg: (e) => ["Device plugged in", e.text] },
+  { id: "settings", label: "A setting changes", test: (e) => SETTING_KINDS.has(e.kind) && !e.bg, msg: (e) => ["Setting changed", label(e)] },
+  { id: "crash", label: "A program crashes or a resource hog shows up", test: (e) => isPC(e) && (e.kind === "error" || e.kind === "resource"),
+    msg: (e) => [e.event.replace(/([a-z])([A-Z])/g, "$1 $2"), e.text] },
   { id: "perm", label: "Claude needs your permission or input", test: (e) => e.event === "PermissionRequest" || e.event === "Notification" || e.event === "Elicitation",
     msg: (e) => e.event === "PermissionRequest" ? ["Claude is asking permission", `${e.tool}: ${e.text}`] : ["Claude needs you", e.text] },
-  { id: "fail", label: "A command or tool fails", test: (e) => e.event === "PostToolUseFailure" || e.event === "StopFailure",
-    msg: (e) => [`${e.tool || "Claude"} failed`, e.text] },
-  { id: "risky", label: "A risky command or secrets file", test: (e) => !!e.risky,
-    msg: (e) => ["⚠ Risky: " + e.risky, label(e)] },
-  { id: "settings", label: "Settings change", test: (e) => e.kind === "settings" || e.kind === "settingsEdit",
-    msg: (e) => ["Settings changed", label(e)] },
-  { id: "done", label: "Claude finishes a reply", test: (e) => e.event === "Stop",
+  { id: "done", label: "Claude finishes a reply", test: (e) => !isPC(e) && e.event === "Stop",
     msg: (e) => ["Claude is done", project(e) ? "in " + project(e) : ""] },
 ];
 const lastAlert = {};
 function maybeAlert(e) {
-  if (!S.loaded || !(e.t > Date.now() - 120e3)) return;
+  if (!S.loaded || !(e.t > Date.now() - 120e3) || (e.bg && !prefs.bg)) return;
   for (const a of ALERTS) {
     if (!prefs.alerts[a.id] || !a.test(e)) continue;
     const now = Date.now();
     if (lastAlert[a.id] && now - lastAlert[a.id] < 2500) continue;
     lastAlert[a.id] = now;
     const [title, body] = a.msg(e);
-    notify(title, (project(e) ? "[" + project(e) + "] " : "") + (body || "").slice(0, 200), e.id);
+    notify(title, (body || "").slice(0, 220), e.id);
   }
 }
 function notify(title, body, id) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   try {
-    const n = new Notification(title, { body, tag: "ca-" + title, icon: document.querySelector("link[rel=icon]").href });
+    const n = new Notification(title, { body, tag: "pca-" + title, icon: document.querySelector("link[rel=icon]").href });
     n.onclick = () => { window.focus(); if (id != null) openDrawer(id); n.close(); };
   } catch {}
 }
@@ -1027,8 +1199,11 @@ function renderAlerts() {
   const p = "Notification" in window ? Notification.permission : "unsupported";
   $("alertPerm").textContent = p === "granted" ? "✓ Notifications allowed" : p === "denied" ? "Notifications are blocked for this window" : p === "unsupported" ? "Not supported here" : "Windows will ask to allow them";
 }
-$("alertBtn").onclick = (ev) => { ev.stopPropagation(); $("alertMenu").hidden = !$("alertMenu").hidden; renderAlerts(); };
-document.addEventListener("click", (ev) => { if (!$("alertMenu").hidden && !ev.target.closest("#alertMenu")) $("alertMenu").hidden = true; });
+$("alertBtn").onclick = (ev) => { ev.stopPropagation(); $("monMenu").hidden = true; $("alertMenu").hidden = !$("alertMenu").hidden; renderAlerts(); };
+document.addEventListener("click", (ev) => {
+  if (!$("alertMenu").hidden && !ev.target.closest("#alertMenu")) $("alertMenu").hidden = true;
+  if (!$("monMenu").hidden && !ev.target.closest("#monMenu") && !ev.target.closest("#modal")) $("monMenu").hidden = true;
+});
 $("alertList").onchange = async (ev) => {
   const id = ev.target.dataset.a; if (!id) return;
   prefs.alerts[id] = ev.target.checked; savePrefs();
@@ -1038,9 +1213,131 @@ $("alertList").onchange = async (ev) => {
 $("alertTest").onclick = async () => {
   if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
   renderAlerts();
-  if ("Notification" in window && Notification.permission === "granted") notify("Claude Activity", "Alerts are working.");
+  if ("Notification" in window && Notification.permission === "granted") notify("PC Activity", "Alerts are working.");
   else toast("Notifications aren't allowed for this window");
 };
+
+// ------------------------------------------------------------------ monitoring menu
+async function loadPC() {
+  try { S.pc = await api("/api/pc"); renderMonBtn(); if (!$("monMenu").hidden) renderMonMenu(); } catch {}
+}
+async function setPC(body, okMsg) {
+  try {
+    S.pc = await api("/api/pc", { method: "POST", body: JSON.stringify(body) });
+    renderMonBtn(); if (!$("monMenu").hidden) renderMonMenu();
+    if (okMsg) toast(okMsg);
+    update();
+    return true;
+  } catch (e) { toast("That didn't work: " + e.message); if (!$("monMenu").hidden) renderMonMenu(); return false; }
+}
+function renderMonBtn() {
+  const p = S.pc, b = $("monBtn"), ms = monSummary();
+  if (!p) return;
+  const warn = p.paused || ms.broken > 0;
+  b.classList.toggle("on", !warn);
+  b.classList.toggle("warn", warn);
+  $("monTxt").textContent = p.paused ? "Logging paused" : `Monitoring ${ms.on}/${ms.total}` + (p.elevated ? " · admin" : "");
+  b.title = p.paused ? "Logging is paused. Click to manage." : "Choose what PC Activity watches";
+}
+const STATE_LBL = { ok: "working", limited: "limited", error: "not working", unavailable: "not available" };
+function renderMonMenu() {
+  const p = S.pc, st = S.status || {};
+  if (!p) { $("monMenu").innerHTML = `<div class="msec">Loading…</div>`; return; }
+  const mons = (p.monitors || []).map((m) => {
+    const state = m.on ? m.state : "off";
+    return `<label class="mon${m.on ? "" : " off"}" title="${esc(m.msg || "")}">
+      <input type="checkbox" data-mon="${esc(m.id)}" ${m.on ? "checked" : ""}>
+      <span class="ml">${esc(m.label)}</span>
+      <span class="ms ${m.on ? m.state : ""}"><i></i>${m.on ? STATE_LBL[m.state] || m.state : "off"}</span>
+      <span class="md">${esc(m.desc)}${m.on && m.msg ? `<br><span class="${m.state === "error" ? "bad" : "warn-txt"}">${esc(m.msg)}</span>` : ""}</span>
+    </label>`;
+  }).join("");
+  const isDefault = JSON.stringify(p.folders || []) === JSON.stringify(p.defaultFolders || []);
+  const folders = (p.folders || []).map((f, i) => `<div class="fi"><span title="${esc(f)}">${esc(f)}</span><button data-rmfolder="${i}" title="Stop watching this folder">✕</button></div>`).join("") ||
+    `<div class="muted" style="font-size:12px">No folders. File changes aren't logged.</div>`;
+  const extra = new Set(p.configFiles || []);
+  const cfgs = (p.watchedConfigs || []);
+  const cfgList = cfgs.filter((c) => c.exists || extra.has(c.path)).map((c) => `<div class="fi${c.exists ? "" : " missing"}"><span title="${esc(c.path)}">${esc(c.label)} <span class="muted">— ${esc(c.path)}</span></span>${extra.has(c.path) ? `<button data-rmcfg="${esc(c.path)}" title="Stop watching">✕</button>` : ""}</div>`).join("");
+  const missing = cfgs.filter((c) => !c.exists && !extra.has(c.path)).length;
+  $("monMenu").innerHTML = `
+    <div class="msec">
+      <div class="mrow"><h4 style="margin:0">Monitoring</h4>
+        <button class="small ${p.paused ? "primary" : ""}" data-act="pause">${p.paused ? "▶ Resume logging" : "❚❚ Pause logging"}</button></div>
+      <p style="margin:6px 0 0">Everything is saved on this PC only, in <code class="mono" style="font-size:11.5px">${esc(p.dataDir)}</code>. Keystrokes, passwords, screenshots and message contents are never recorded.</p>
+    </div>
+    <div class="msec">
+      <div class="adm">
+        ${p.elevated ? `<p class="good-txt">✓ Running as administrator: security events and every program's details are logged.</p>`
+          : p.canElevate ? `<p>Run as administrator to also log failed sign-ins, new user accounts, the Security log, and the full details of programs other users start.</p><button class="small" data-act="elevate">Run as admin…</button>`
+          : `<p>Administrator mode is only on Windows.</p>`}
+      </div>
+    </div>
+    <div class="msec"><h5>What to watch</h5>${mons}</div>
+    <div class="msec"><h5>Options</h5>
+      ${p.startup && p.startup.supported ? `<label class="chk"><input type="checkbox" data-opt="startup" ${p.startup.on ? "checked" : ""}><span>Start with Windows<small>${p.startup.on ? (p.startup.mode === "task" ? "Starts as administrator when you sign in." : "Starts in the tray when you sign in.") : "Runs in the tray, so nothing is missed after a restart."}</small></span></label>` : ""}
+      <label class="chk"><input type="checkbox" data-opt="titles" ${p.titles ? "checked" : ""}><span>Window titles in screen time<small>Like "Inbox – Outlook". Private browser windows are never recorded.</small></span></label>
+      <label class="chk"><input type="checkbox" data-opt="claude" ${st.installed ? "checked" : ""} ${st.error ? "disabled" : ""}><span>Log Claude Code sessions<small>${st.error ? esc(st.error) : "Every Claude Code command, prompt, file edit and settings change, in every project."}</small></span></label>
+    </div>
+    <div class="msec"><h5>Folders watched for file changes</h5>
+      <div class="flist">${folders}</div>
+      <div class="mrow"><button class="small" data-act="addfolder">+ Add folder</button>${isDefault ? "" : `<button class="small ghost" data-act="deffolders">Use the default folders</button>`}</div>
+    </div>
+    <div class="msec"><h5>Config files watched</h5>
+      <div class="flist">${cfgList || `<div class="muted" style="font-size:12px">None found yet.</div>`}</div>
+      <div class="mrow"><button class="small" data-act="addcfg">+ Add file</button><span class="muted" style="font-size:12px">${missing ? `${missing} more are watched once they exist` : ""}</span></div>
+    </div>`;
+}
+function openMonMenu() {
+  $("alertMenu").hidden = true;
+  $("monMenu").hidden = false;
+  renderMonMenu();
+  loadPC(); loadStatus();
+}
+$("monBtn").onclick = (ev) => { ev.stopPropagation(); if ($("monMenu").hidden) openMonMenu(); else $("monMenu").hidden = true; };
+$("monMenu").onchange = async (ev) => {
+  const t = ev.target;
+  if (t.dataset.mon) return setPC({ monitor: t.dataset.mon, on: t.checked }, (t.checked ? "Turned on: " : "Turned off: ") + t.closest(".mon").querySelector(".ml").textContent);
+  switch (t.dataset.opt) {
+    case "startup": return setPC({ startup: t.checked }, t.checked ? "Starts with Windows" : "Won't start with Windows");
+    case "titles": return setPC({ titles: t.checked });
+    case "claude": t.checked = !t.checked; return toggleGlobal();
+  }
+};
+$("monMenu").onclick = async (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const p = S.pc;
+  if (b.dataset.rmfolder != null) return setPC({ folders: p.folders.filter((_, i) => i !== +b.dataset.rmfolder) });
+  if (b.dataset.rmcfg) return setPC({ configFiles: (p.configFiles || []).filter((x) => x !== b.dataset.rmcfg) });
+  switch (b.dataset.act) {
+    case "pause": return setPC({ paused: !p.paused }, p.paused ? "Logging resumed" : "Logging paused");
+    case "deffolders": return setPC({ folders: p.defaultFolders }, "Watching the default folders");
+    case "addfolder": return askPath("Watch another folder", "Every file created, changed, renamed or deleted in this folder (and its subfolders) is logged.", "C:\\Users\\you\\Projects",
+      (v) => ({ folders: [...(p.folders || []), v] }));
+    case "addcfg": return askPath("Watch a config file", "When this file changes, the log shows exactly which lines changed. Passwords and tokens in it are hidden.", "C:\\Users\\you\\.myapp\\config.json",
+      (v) => ({ configFiles: [...(p.configFiles || []), v] }));
+    case "elevate": {
+      const ok = await modal("Run as administrator?", `<p>Windows will ask for permission. PC Activity then restarts as administrator and this window keeps working.</p>
+        <p>As administrator it also logs failed sign-ins, user account changes, the Security event log, and full details for every program.</p>
+        ${p.startup && p.startup.on ? `<p>Because <b>Start with Windows</b> is on, it will start as administrator from now on.</p>` : ""}`,
+        [{ label: "Cancel", value: false }, { label: "Continue", cls: "primary", value: true }]);
+      if (!ok) return;
+      try { await api("/api/elevate", { method: "POST" }); toast("Restarting as administrator…"); $("monMenu").hidden = true; setTimeout(loadPC, 4000); setTimeout(loadPC, 9000); }
+      catch (e) { await modal("Couldn't run as administrator", `<p>${esc(e.message)}</p>`, [{ label: "OK", cls: "primary", value: true }]); }
+    }
+  }
+};
+function askPath(title, text, ph, bodyFor) {
+  modal(title, `<p>${esc(text)}</p><input type="text" id="pathIn" placeholder="${esc(ph)}" spellcheck="false"><div class="merr" id="pathErr"></div>`,
+    [{ label: "Cancel", value: null },
+     { label: "Add", cls: "primary", value: true, action: async () => {
+        const v = $("pathIn").value.trim().replace(/^"|"$/g, "");
+        if (!v) { $("pathErr").textContent = "Paste a path first"; return false; }
+        try { S.pc = await api("/api/pc", { method: "POST", body: JSON.stringify(bodyFor(v)) }); }
+        catch (e) { $("pathErr").textContent = e.message; return false; }
+        return true;
+     } }]).then((ok) => { if (ok) { renderMonBtn(); renderMonMenu(); toast("Added"); } });
+  setTimeout(() => $("pathIn")?.addEventListener("keydown", (ev) => { if (ev.key === "Enter") $("mFoot").lastChild.click(); }), 40);
+}
 
 // ------------------------------------------------------------------ polling
 async function poll() {
@@ -1053,12 +1350,13 @@ async function poll() {
       S.events = []; S.results.clear(); S.gen = r.gen; S.last = -1; S.clearedAt = -1; S.renderedKey = ""; S.renderedUpTo = -1;
     }
     if (S.path !== r.path) { S.path = r.path; $("srcPath").textContent = r.path; $("srcPath").title = r.path; }
-    if (r.events.length || r.reset) {
+    const first = !S.loaded;
+    if (r.events.length || r.reset || first) {
       ingest(r.events, !r.reset);
       S.last = S.events.length - 1;
+      S.loaded = true;
       update();
     }
-    S.loaded = true;
   } catch (e) {
     setConn(false);
   } finally { S.busy = false; }
@@ -1081,7 +1379,7 @@ function setConn(ok) {
   const live = $("live");
   live.classList.toggle("down", !ok);
   live.classList.toggle("paused", ok && S.paused);
-  $("liveTxt").textContent = !ok ? "Disconnected" : S.paused ? "Paused" : "Live";
+  $("liveTxt").textContent = !ok ? "Disconnected" : S.paused ? "Frozen" : "Live";
 }
 
 async function loadSources(selectId) {
@@ -1089,7 +1387,7 @@ async function loadSources(selectId) {
   const sel = $("src");
   const cur = selectId || S.src;
   sel.innerHTML = list.map((s) => `<option value="${s.id}" title="${esc(s.path)}">${esc(s.label)}${s.exists ? "" : " — empty"}</option>`).join("");
-  const pick = list.find((s) => s.id === cur) || list.find((s) => s.exists && s.size > 0) || list[0];
+  const pick = list.find((s) => s.id === cur) || list[0];
   if (pick) { sel.value = pick.id; if (pick.id !== S.src) switchSource(pick.id); }
 }
 
@@ -1102,15 +1400,7 @@ function switchSource(id) {
 }
 
 async function loadStatus() {
-  try {
-    S.status = await api("/api/status");
-    const b = $("globalBtn");
-    b.classList.toggle("on", !!S.status.installed);
-    b.classList.toggle("warn", !!S.status.error);
-    $("globalTxt").textContent = S.status.error ? "Settings file problem" : S.status.installed ? "Global logging on" : "Global logging off";
-    b.title = S.status.error || (S.status.installed ? "Every Claude Code session on this computer is logged. Click to turn off." : "Click to log every Claude Code session on this computer.");
-    renderBanner();
-  } catch {}
+  try { S.status = await api("/api/status"); if (!$("monMenu").hidden) renderMonMenu(); } catch {}
 }
 
 // ------------------------------------------------------------------ drawer
@@ -1124,6 +1414,13 @@ function diffHTML(oldS, newS) {
   return lim(oldS).filter((l, i, a) => oldS || a.length > 1 || l).map((l) => `<span class="del">- ${esc(l)}</span>`).join("") +
          lim(newS).filter((l, i, a) => newS || a.length > 1 || l).map((l) => `<span class="add">+ ${esc(l)}</span>`).join("");
 }
+// a diff the agent already made: lines start with "- ", "+ " or "  "; "⋯" marks skipped lines
+function unifiedHTML(d) {
+  return String(d).split("\n").map((l) => {
+    const c = l.startsWith("+ ") ? "add" : l.startsWith("- ") ? "del" : l.trim() === "⋯" ? "gap" : "ctx";
+    return `<span class="${c}">${esc(l)}</span>`;
+  }).join("");
+}
 function changeSection(raw) {
   const ti = raw && raw.tool_input;
   if (!ti || typeof ti !== "object") return "";
@@ -1132,26 +1429,57 @@ function changeSection(raw) {
   if (typeof ti.content === "string") return `<div class="sect"><h4>New file content</h4><pre class="code">${diffHTML("", ti.content)}</pre></div>`;
   return "";
 }
+const show = (v) => v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
+function pcSections(raw) {
+  let h = "";
+  if (typeof raw.diff === "string" && raw.diff) {
+    h += `<div class="sect"><h4><span>What changed${raw.added != null ? `<span class="muted">+${nf(raw.added || 0)} / −${nf(raw.removed || 0)} lines</span>` : ""}</span> <button data-copy="diff">⧉ Copy</button></h4><pre class="code">${unifiedHTML(raw.diff)}</pre></div>`;
+  }
+  if ("old" in raw || "new" in raw) {
+    h += `<div class="sect"><h4>Before → after</h4><dl class="kv">${raw.key ? `<dt>Where</dt><dd>${esc(raw.key)}</dd>` : ""}${raw.name ? `<dt>Setting</dt><dd>${esc(raw.name)}</dd>` : ""}
+      <dt>Before</dt><dd class="old">${esc(show(raw.old)) || "<span class='muted'>(not set)</span>"}</dd><dt>After</dt><dd class="new">${esc(show(raw.new)) || "<span class='muted'>(removed)</span>"}</dd></dl></div>`;
+  }
+  if (Array.isArray(raw.changes) && raw.changes.length) {
+    h += `<div class="sect"><h4>All changes (${raw.changes.length})</h4><pre class="code">${raw.changes.map((c) => esc(show(c))).join("\n")}</pre></div>`;
+  }
+  if (raw.command && raw.event !== "Command") {
+    h += `<div class="sect"><h4>Command <button data-copy="command">⧉ Copy command</button></h4><pre class="code cmd">${esc(raw.command)}</pre></div>`;
+  }
+  if (raw.url || raw.referrer) {
+    h += `<div class="sect"><h4>Downloaded from</h4><dl class="kv">${raw.url ? `<dt>File</dt><dd>${esc(raw.url)}</dd>` : ""}${raw.referrer ? `<dt>Page</dt><dd>${esc(raw.referrer)}</dd>` : ""}${raw.bytes != null ? `<dt>Size</dt><dd>${esc(fmtBytes(raw.bytes))}</dd>` : ""}</dl></div>`;
+  }
+  if (Array.isArray(raw.titles) && raw.titles.length) {
+    h += `<div class="sect"><h4>Windows used</h4><table class="data"><thead><tr><th>Window</th><th>Time</th></tr></thead><tbody>${raw.titles.map((x) => `<tr><td style="text-align:left">${esc(x.t)}</td><td>${fmtDur((x.s || 0) * 1000)}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  return h;
+}
 
 async function openDrawer(id) {
   const e = S.events[id]; if (!e) return;
   S.selected = id;
   term.querySelectorAll(".ln.sel").forEach((x) => x.classList.remove("sel"));
   term.querySelector(`.ln[data-id="${id}"]`)?.classList.add("sel");
-  $("drTitle").textContent = (SIG[e.kind] || "·") + "  " + e.event + (e.tool ? " · " + e.tool : "");
+  const pretty = e.event.replace(/([a-z])([A-Z])/g, "$1 $2");
+  $("drTitle").textContent = sigOf(e) + "  " + (isPC(e) ? pretty + (e.app ? " · " + e.app : "") : e.event + (e.tool ? " · " + e.tool : ""));
   const body = $("drBody");
   const state = toolState(e), dur = duration(e);
   const title = e.session && S.titles.get(e.session);
   body.innerHTML = `
     <dl class="meta">
       <dt>Time</dt><dd>${esc(fmtFull(e.t))}  <span class="muted">(${esc(fmtAgo(e.t))})</span></dd>
+      ${isPC(e) ? `<dt>Type</dt><dd>${esc(tabFor(e))}</dd>` : `<dt>From</dt><dd>Claude Code</dd>`}
+      ${e.app ? `<dt>App</dt><dd>${esc(e.app)}</dd>` : ""}
+      ${e.path ? `<dt>Path</dt><dd>${esc(e.path)}</dd>` : ""}
       ${e.cwd ? `<dt>Project</dt><dd>${esc(e.cwd)}</dd>` : ""}
       ${e.session ? `<dt>Session</dt><dd>${title ? esc(title) + "<br>" : ""}<span class="muted">${esc(e.session)}</span></dd>` : ""}
-      ${state ? `<dt>Result</dt><dd><span class="badge ${state}">${STATE_TXT[state]} ${STATE_LONG[state]}</span>${dur != null ? `  <span class="muted">took ${fmtDur(dur)}</span>` : ""}</dd>` : ""}
+      ${state ? `<dt>Result</dt><dd><span class="badge ${state}">${STATE_TXT[state]} ${STATE_LONG[state]}</span>${dur != null ? `  <span class="muted">took ${fmtDur(dur)}</span>` : ""}</dd>` : dur != null ? `<dt>Lasted</dt><dd>${fmtDur(dur)}</dd>` : ""}
       ${e.risky ? `<dt>Watch out</dt><dd><span class="badge warn">⚠ ${esc(e.risky)}</span></dd>` : ""}
+      ${e.late ? `<dt>Note</dt><dd><span class="badge warn">Happened while PC Activity wasn't running</span></dd>` : ""}
+      ${e.bg ? `<dt>Note</dt><dd class="muted">Windows background activity</dd>` : ""}
       <dt>Event #</dt><dd>${e.id}</dd>
     </dl>
     ${e.kind === "cmd" ? `<div class="sect"><h4>Command <button data-copy="cmd">⧉ Copy command</button></h4><pre class="code cmd">${esc(e.text)}</pre></div>` : ""}
+    ${isPC(e) && e.kind !== "cmd" ? `<div class="sect"><h4>What happened <button data-copy="cmd">⧉ Copy</button></h4><pre class="code">${esc(e.text)}</pre></div>` : ""}
     ${e.kind === "prompt" ? `<div class="sect"><h4>Prompt <button data-copy="prompt">⧉ Copy prompt</button></h4><pre class="code">${esc(e.text)}</pre></div>` : ""}
     <div id="drChange"></div>
     <div id="drOutput"></div>
@@ -1162,8 +1490,9 @@ async function openDrawer(id) {
   try {
     raw = await api(`/api/raw?src=${encodeURIComponent(S.src)}&id=${id}`);
     if (S.selected !== id) return;
+    const shown = raw && raw.data && typeof raw.data === "object" ? raw.data : raw;
     $("drRaw").innerHTML = prettyJSON(raw);
-    $("drChange").innerHTML = changeSection(raw);
+    $("drChange").innerHTML = isPC(e) ? pcSections(shown) : changeSection(raw);
   } catch (err) { $("drRaw").textContent = "Could not load: " + err.message; }
   const res = e.tuid && S.results.get(e.tuid);
   if (res && res.id !== id) {
@@ -1185,11 +1514,13 @@ async function openDrawer(id) {
   }
   body.onclick = (ev) => {
     const b = ev.target.closest("button[data-copy]"); if (!b) return;
+    const d = raw && raw.data && typeof raw.data === "object" ? raw.data : raw || {};
     const what = b.dataset.copy;
-    const txt = what === "cmd" || what === "prompt" ? e.text : what === "out" ? $("drOut")?.textContent || "" : JSON.stringify(raw, null, 2);
-    copyText(txt).then(() => toast("Copied"));
+    const txt = what === "cmd" || what === "prompt" ? e.text : what === "out" ? $("drOut")?.textContent || "" : what === "diff" ? d.diff : what === "command" ? d.command : JSON.stringify(raw, null, 2);
+    copyText(txt || "").then(() => toast("Copied"));
   };
 }
+function tabFor(e) { const t = TABS.find((t) => t.id !== "cmdset" && t.test && t.test(e)); return t ? t.label.replace("⚠ ", "") : e.cat || "Other"; }
 function closeDrawer() {
   $("drawer").classList.remove("open");
   $("drawer").setAttribute("aria-hidden", "true");
@@ -1221,7 +1552,7 @@ function modal(title, html, buttons) {
   });
 }
 let toastT;
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2000); }
 
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return; } catch {}
@@ -1238,8 +1569,8 @@ function download(name, text, type) {
 function stamp() { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()); }
 function plainLine(e) {
   const s = toolState(e), d = duration(e);
-  const pj = project(e);
-  return `${fmtFull(e.t)}  ${pj ? "[" + pj + "]  " : ""}${SIG[e.kind] || "·"} ${label(e)}${e.risky ? "   ⚠ " + e.risky : ""}${s ? "   " + STATE_TXT[s] : ""}${d != null ? " " + fmtDur(d) : ""}`;
+  const w = where(e);
+  return `${fmtFull(e.t)}  ${w ? "[" + w + "]  " : ""}${sigOf(e)} ${label(e)}${e.risky ? "   ⚠ " + e.risky : ""}${e.late ? "   (while off)" : ""}${s ? "   " + STATE_TXT[s] : ""}${d != null ? " " + fmtDur(d) : ""}`;
 }
 
 // ------------------------------------------------------------------ toolbar
@@ -1252,9 +1583,10 @@ $("copyBtn").onclick = async () => {
   setTimeout(() => { b.classList.remove("done"); b.textContent = "⧉ Copy"; }, 1600);
 };
 function asJSON(e) {
-  const o = { time: e.ts, event: e.event, kind: e.kind, tool: e.tool || undefined, project: e.cwd || undefined, session: e.session || undefined, text: e.text };
+  const o = { time: e.ts, from: isPC(e) ? "pc" : "claude", event: e.event, kind: e.kind, app: e.app || undefined, tool: e.tool || undefined,
+    path: e.path || undefined, project: e.cwd || undefined, session: e.session || undefined, text: e.text };
   const s = toolState(e), d = duration(e);
-  if (s) o.result = s; if (d != null) o.durationMs = d; if (e.risky) o.risky = e.risky;
+  if (s) o.result = s; if (d != null) o.durationMs = d; if (e.risky) o.risky = e.risky; if (e.late) o.whileOff = true;
   return o;
 }
 $("copyJsonBtn").onclick = async () => {
@@ -1266,21 +1598,21 @@ $("copyJsonBtn").onclick = async () => {
 $("saveTxtBtn").onclick = () => {
   const list = visibleList();
   if (!list.length) return toast("Nothing to save");
-  download(`claude-activity-${S.tab}-${stamp()}.txt`, list.map(plainLine).join("\r\n") + "\r\n", "text/plain");
+  download(`pc-activity-${S.tab}-${stamp()}.txt`, list.map(plainLine).join("\r\n") + "\r\n", "text/plain");
   toast("Saved to your Downloads folder");
 };
 $("saveCsvBtn").onclick = () => {
   const list = visibleList();
   if (!list.length) return toast("Nothing to save");
   const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const rows = [["time", "event", "kind", "tool", "project", "session", "result", "duration_ms", "risky", "text"].join(",")];
-  for (const e of list) rows.push([fmtFull(e.t), e.event, e.kind, e.tool, e.cwd, e.session, toolState(e) || "", duration(e) ?? "", e.risky, e.text].map(q).join(","));
-  download(`claude-activity-${S.tab}-${stamp()}.csv`, "\ufeff" + rows.join("\r\n") + "\r\n", "text/csv");
+  const rows = [["time", "from", "event", "kind", "app_or_tool", "path", "project", "session", "result", "duration_ms", "risky", "while_off", "text"].join(",")];
+  for (const e of list) rows.push([fmtFull(e.t), isPC(e) ? "pc" : "claude", e.event, e.kind, e.app || e.tool, e.path, e.cwd, e.session, toolState(e) || "", duration(e) ?? "", e.risky, e.late ? "yes" : "", e.text].map(q).join(","));
+  download(`pc-activity-${S.tab}-${stamp()}.csv`, "\ufeff" + rows.join("\r\n") + "\r\n", "text/csv");
   toast("Saved to your Downloads folder");
 };
 $("pauseBtn").onclick = () => {
   S.paused = !S.paused;
-  $("pauseBtn").textContent = S.paused ? "▶ Resume" : "❚❚ Pause";
+  $("pauseBtn").textContent = S.paused ? "▶ Live" : "❚❚ Freeze";
   setConn(S.connected);
   if (!S.paused) poll();
 };
@@ -1291,9 +1623,10 @@ function applyOpts() {
   prefs.wrap = $("optWrap").checked; prefs.time = $("optTime").checked; prefs.proj = $("optProj").checked; prefs.scroll = $("optScroll").checked;
   savePrefs();
 }
-$("optWrap").checked = prefs.wrap; $("optTime").checked = prefs.time; $("optProj").checked = prefs.proj; $("optScroll").checked = prefs.scroll;
+$("optWrap").checked = prefs.wrap; $("optTime").checked = prefs.time; $("optProj").checked = prefs.proj; $("optScroll").checked = prefs.scroll; $("optBg").checked = prefs.bg;
 applyOpts();
 for (const id of ["optWrap", "optTime", "optProj"]) $(id).onchange = applyOpts;
+$("optBg").onchange = () => { prefs.bg = $("optBg").checked; savePrefs(); update(); };
 $("optScroll").onchange = () => { applyOpts(); if ($("optScroll").checked) term.scrollTop = term.scrollHeight; };
 term.addEventListener("wheel", (ev) => { if (ev.deltaY < 0 && $("optScroll").checked) $("optScroll").checked = false; }, { passive: true });
 $("clearViewBtn").onclick = () => { S.clearedAt = S.events.length - 1; update(); toast("View cleared. The log file is untouched."); };
@@ -1328,17 +1661,16 @@ async function toggleGlobal() {
   await loadStatus();
   const st = S.status || {};
   if (st.error) {
-    await modal("Your settings file has a problem", `<p>${esc(st.error)}</p><p>Fix that file (or delete it) and try again.</p>`, [{ label: "OK", cls: "primary", value: true }]);
+    await modal("Claude Code's settings file has a problem", `<p>${esc(st.error)}</p><p>Fix that file (or delete it) and try again.</p>`, [{ label: "OK", cls: "primary", value: true }]);
     return;
   }
   if (st.installed) {
-    const ok = await modal("Turn off global logging?", `<p>This removes Claude Activity's hooks from <code>${esc(st.settings)}</code>. Your other settings stay as they are, and the existing log is kept.</p>`,
+    const ok = await modal("Stop logging Claude Code?", `<p>This removes PC Activity's hooks from <code>${esc(st.settings)}</code>. Your other settings stay as they are, and the existing log is kept.</p>`,
       [{ label: "Cancel", value: false }, { label: "Turn off", cls: "danger", value: true }]);
     if (!ok) return;
   } else {
-    const ok = await modal("Turn on global logging?", `
-      <p>This adds Claude Activity as a hook for all ${st.totalEvents || ""} Claude Code events in <code>${esc(st.settings)}</code>, so every session on this computer is logged, in every project. Your other settings are kept, and a backup of the file is saved next to it.</p>
-      <p>Logs are saved to <code>${esc(st.globalLog)}</code>.</p>
+    const ok = await modal("Log Claude Code sessions?", `
+      <p>This adds PC Activity as a hook for all ${st.totalEvents || ""} Claude Code events in <code>${esc(st.settings)}</code>, so every session on this computer is logged, in every project. Your other settings are kept, and a backup of the file is saved next to it.</p>
       <p><b>Keep this program where it is:</b> <code>${esc(st.exe)}</code>. If you move it, turn this on again from the new place.</p>
       <p>It starts working in new Claude Code sessions. In a session that's already open, run <code>/hooks</code> once.</p>`,
       [{ label: "Cancel", value: false }, { label: "Turn on", cls: "primary", value: true }]);
@@ -1347,38 +1679,45 @@ async function toggleGlobal() {
   try {
     await api("/api/global", { method: "POST", body: JSON.stringify({ enable: !st.installed }) });
     await loadStatus();
-    toast(S.status && S.status.installed ? "Global logging is on" : "Global logging is off");
+    toast(S.status && S.status.installed ? "Claude Code sessions are logged" : "Claude Code logging is off");
     await loadSources();
   } catch (e) {
     await modal("That didn't work", `<p>${esc(e.message)}</p>`, [{ label: "OK", cls: "primary", value: true }]);
   }
 }
-$("globalBtn").onclick = toggleGlobal;
-$("emptyBtn").onclick = toggleGlobal;
 
 $("quitBtn").onclick = async () => {
+  const ok = await modal("Stop PC Activity?", `<p>Nothing on this PC is logged until you start PCActivity.exe again${S.pc && S.pc.startup && S.pc.startup.on ? " or restart Windows" : ""}.</p><p>To stop logging for a while without closing it, use <b>Pause logging</b> under Monitoring instead.</p>`,
+    [{ label: "Cancel", value: false }, { label: "Stop PC Activity", cls: "danger", value: true }]);
+  if (!ok) return;
   try { await api("/api/quit", { method: "POST" }); } catch {}
-  document.body.innerHTML = `<div style="display:grid;place-items:center;height:100vh;color:#9c9c9c;font:15px var(--sans)">Claude Activity has closed. You can close this window.</div>`;
+  document.body.innerHTML = `<div style="display:grid;place-items:center;height:100vh;color:#9c9c9c;font:15px var(--sans)">PC Activity has stopped. You can close this window.</div>`;
   setTimeout(() => window.close(), 300);
 };
 
 document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape") { if ($("modal").classList.contains("open")) modal.close?.(); else if (!$("alertMenu").hidden) $("alertMenu").hidden = true; else closeDrawer(); }
+  if (ev.key === "Escape") {
+    if ($("modal").classList.contains("open")) modal.close?.();
+    else if (!$("alertMenu").hidden) $("alertMenu").hidden = true;
+    else if (!$("monMenu").hidden) $("monMenu").hidden = true;
+    else closeDrawer();
+  }
   if (ev.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { ev.preventDefault(); $("q").focus(); }
 });
 
-// keep "last activity 3m ago" fresh, and relative time ranges moving
+// keep "last one 3m ago" fresh, and relative time ranges moving
 setInterval(() => { if (S.events.length && !S.paused) { const st = computeStats(); renderStats(st); if (S.range !== "all") renderChart(st); } }, 15000);
 
 // ------------------------------------------------------------------ start
 (async function start() {
-  if (!token) { document.body.innerHTML = `<p style="padding:40px;color:#9c9c9c">Open this dashboard from ClaudeActivity.exe.</p>`; return; }
+  if (!token) { document.body.innerHTML = `<p style="padding:40px;color:#9c9c9c">Open this dashboard from PCActivity.exe (or its tray icon).</p>`; return; }
   renderAlerts();
-  await loadStatus();
+  await Promise.all([loadStatus(), loadPC()]);
   try { await loadSources(); } catch (e) { setConn(false); }
   setInterval(poll, 1000);
   setInterval(() => { if (!S.paused) pollUsage(); }, 10000);
-  setInterval(loadStatus, 15000);
+  setInterval(loadPC, 10000);
+  setInterval(loadStatus, 20000);
   setInterval(() => loadSources().catch(() => {}), 20000);
 })();
 </script>

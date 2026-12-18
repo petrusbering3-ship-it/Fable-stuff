@@ -11,9 +11,9 @@ import (
 
 // openWindow opens the dashboard in the default browser (dev use on
 // macOS/Linux; the shipped build is the Windows exe). It never owns the
-// window, so the heartbeat decides when to exit.
+// window, so the caller does not wait for it.
 func openWindow(url string) bool {
-	fmt.Println("Claude Activity dashboard:", url)
+	fmt.Println(appTitle+" dashboard:", url)
 	opener := "xdg-open"
 	if runtime.GOOS == "darwin" {
 		opener = "open"
