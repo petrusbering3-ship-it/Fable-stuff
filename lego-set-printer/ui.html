@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEGO Set Printer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='5' width='7' height='6' fill='%23d9a400'/%3E%3Crect x='18' y='5' width='7' height='6' fill='%23d9a400'/%3E%3Crect x='2' y='10' width='28' height='17' rx='2' fill='%23ffd22e'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#1a2027;--soft:#56616d;--page:#eef1f3;--sheet:#fff;--line:#d3dade;--go:#ffd22e;--go2:#f5bf00;--link:#0a55b8;--bad:#a81c12;--badbg:#fdeceA;--bed:#c4a468;--ok:#17713a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:38px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:24px;font-weight:650}
+h3{font-size:18px;font-weight:650}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--link)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);background:var(--sheet);border-radius:8px;padding:9px 18px;font-weight:600;min-height:46px}
+button:hover{background:#e6eaed}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--go);border-color:var(--go);padding:12px 28px;font-size:19px;min-height:58px;box-shadow:inset 0 -4px 0 var(--go2)}
+button.go:hover:not(:disabled){background:#ffdc57}
+button.plain{border-color:transparent;background:none;color:var(--link);padding:6px 0;min-height:0;text-decoration:underline}
+.plain+.plain{margin-left:20px}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+input[type=text],input[type=search],select{border:2px solid #8a96a1;border-radius:8px;background:var(--sheet);padding:8px 12px;min-height:46px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--link);margin:0;flex:none}
+.soft{color:var(--soft)}
+.small{font-size:15px}
+header{background:var(--sheet);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header>div,main{max-width:1180px;margin:0 auto;padding:0 28px}
+header>div{display:flex;align-items:center;gap:4px;min-height:64px;flex-wrap:wrap}
+header .name{font-weight:700;font-size:19px;border:0;padding:6px 0;margin-right:auto;background:none;display:flex;gap:10px;align-items:center}
+header nav{display:flex;flex-wrap:wrap}
+header nav button{border:0;background:none;padding:8px 14px}
+header nav button[aria-current=page]{box-shadow:inset 0 -4px 0 var(--go);border-radius:0}
+main{padding-top:36px;padding-bottom:120px}
+.stack>*+*{margin-top:24px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search{display:flex;gap:12px;margin-top:18px}
+.search input{flex:1;min-width:0;font-size:24px;min-height:62px;padding:8px 20px}
+.dot{display:inline-block;width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.35);flex:none;vertical-align:-5px}
+.dot.clear{background-image:linear-gradient(135deg,transparent 42%,rgba(255,255,255,.95) 42% 58%,transparent 58%)}
+.mine{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mine span.c{display:inline-flex;gap:7px;align-items:center}
+.filters{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:end}
+.filters label{display:grid;gap:3px;font-size:15px;color:var(--soft)}
+.filters select{color:var(--ink);font-size:16px;max-width:260px}
+label.check{display:flex!important;gap:10px;align-items:center;min-height:46px;cursor:pointer}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:30px 24px}
+.set{border:0;background:none;padding:0;text-align:left;font-weight:400;display:block;border-radius:4px}
+.set:hover{background:none}
+.set .pic{display:block;background:var(--sheet);height:190px;overflow:hidden}
+.set img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}
+.set:hover img{transform:scale(1.04)}
+.set b{display:block;font-size:17px;line-height:1.3;margin-top:10px}
+.bar{display:flex;height:10px;overflow:hidden}
+.bar i{display:block;min-width:1px}
+.bars{display:block;border:1px solid #9aa5ae}
+.bars .bar+.bar{border-top:1px solid #9aa5ae}
+.pct{font-weight:650}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;align-items:center}
+.hero .pic{background:var(--sheet);height:340px}
+.hero img{width:100%;height:100%;object-fit:contain}
+.panel{background:var(--sheet);padding:24px 26px}
+.panel>h2{margin-bottom:12px}
+.swaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:4px 34px}
+.swap{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.swap .n{flex:1;min-width:0;line-height:1.25}
+.swap select{width:138px;font-size:15px;min-height:40px;padding:4px 8px}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice label{border:2px solid #8a96a1;border-radius:8px;padding:12px 16px;cursor:pointer;flex:1 1 240px;display:flex;gap:12px}
+.choice label:has(input:checked){border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link)}
+.choice input{width:20px;height:20px;accent-color:var(--link);margin:3px 0 0}
+.choice b{display:block}
+table{border-collapse:collapse;width:100%}
+td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+td.t{width:36px}td.i{width:62px}td.i img{width:52px;height:46px;object-fit:contain;display:block}
+td.q{text-align:right;white-space:nowrap;padding-right:0;font-variant-numeric:tabular-nums}
+tr.off td:not(.t):not(.q) >*{opacity:.75}
+tr.group td{background:var(--page);padding:10px;border:0;font-weight:650}
+tr.group label{display:flex;gap:12px;align-items:center;cursor:pointer}
+.note{font-size:15px;color:var(--soft);display:block}
+.tag{display:inline-block;background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:1px 9px;border-radius:4px;margin-left:8px}
+.warn{background:#fff6d6;border-left:6px solid var(--go2);padding:16px 20px}
+.err{background:var(--badbg);border-left:6px solid var(--bad);padding:16px 20px}
+.warn>:last-child,.err>:last-child,.panel>:last-child{margin-bottom:0}
+.warn ul{margin:6px 0 0;padding-left:22px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--sheet);border-top:1px solid var(--line);z-index:5}
+.foot>div{max-width:1180px;margin:0 auto;padding:12px 28px;display:flex;align-items:center;gap:24px;justify-content:space-between}
+.job{max-width:640px;margin:9vh auto 0}
+.job h1{margin-bottom:20px}
+.meter{height:30px;background:#d5dce0;overflow:hidden;border-radius:4px;margin:18px 0 10px}
+.meter i{display:block;height:100%;width:0;background:var(--go);box-shadow:inset 0 -5px 0 var(--go2);transition:width .3s}
+.meter.wait i{width:28%;animation:go 1.5s infinite ease-in-out alternate}
+@keyframes go{to{transform:translateX(257%)}}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:30px 24px}
+.plate .view{display:block;width:100%;aspect-ratio:33/32;background:var(--bed);border:0;padding:0;border-radius:10px;overflow:hidden;min-height:0;cursor:zoom-in}
+.plate img{width:100%;height:100%;display:block}
+.plate h3{margin:12px 0 2px;display:flex;gap:8px;align-items:center}
+.plate button.open{width:100%;margin-top:10px}
+.need{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 30px;padding:0;margin:0;list-style:none}
+.need li{display:flex;gap:10px;align-items:center}
+details{background:var(--sheet);padding:0 22px}
+details+details{margin-top:8px}
+summary{cursor:pointer;font-weight:650;padding:15px 0}
+details ul,details ol{margin:0 0 18px;padding-left:24px}
+details li{margin:4px 0;max-width:72ch}
+.help{max-width:820px}
+.help h2{margin:36px 0 10px}
+.help li{margin:8px 0;max-width:70ch}
+.rolls{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.roll{display:flex;align-items:center;gap:10px;text-align:left;border-color:#b5bfc7;font-weight:500;padding:9px 12px}
+.roll[aria-pressed=true]{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link);font-weight:650}
+.roll[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--link)}
+input[type=color]{width:54px;height:46px;padding:3px;border:2px solid #8a96a1;border-radius:8px;background:#fff;cursor:pointer}
+dialog{border:0;padding:28px 32px;max-width:min(94vw,560px);border-radius:10px}
+dialog.big{max-width:none;padding:12px;background:var(--bed)}
+dialog.big img{display:block;max-width:92vw;max-height:84vh}
+dialog::backdrop{background:rgba(16,22,28,.6)}
+@media(max-width:760px){h1{font-size:30px}.hero{grid-template-columns:1fr}.hero .pic{height:240px}.foot>div,main,header>div{padding-left:16px;padding-right:16px}td.i{display:none}.search{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.meter.wait i{animation:none;width:100%;opacity:.5}}
+</style>
+</head>
+<body>
+<header><div>
+ <button class="name" id="home"><svg width="30" height="26" viewBox="0 0 30 24" aria-hidden="true"><path d="M5 0h7v6H5zM18 0h7v6h-7z" fill="#d9a400"/><rect y="5" width="30" height="19" rx="2" fill="#ffd22e"/></svg>LEGO Set Printer</button>
+ <nav id="nav"><button data-go="home">Sets</button><button data-go="colors">My colors</button><button data-go="test">Print test bricks</button><button data-go="update">Update data</button><button data-go="help">Help</button></nav>
+</div></header>
+<main id="main" tabindex="-1"></main>
+<div class="foot" id="foot" hidden></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+const KEY="__KEY__",$=s=>document.querySelector(s);
+const ROLLS=[["Black","1C1C1E"],["White","FFFFFF"],["Light gray","A7ACB0"],["Dark gray","5B5E60"],["Silver","A6A9AA"],["Red","C8201A"],["Dark red","7A1518"],["Orange","F57C1F"],["Yellow","F7D21E"],["Gold","C79A3A"],["Beige","E3CFA0"],["Brown","5E3720"],["Lime","B5D832"],["Green","23803F"],["Dark green","1D4A33"],["Light blue","6FB1E0"],["Blue","0F55B5"],["Dark blue","14305C"],["Turquoise","12939B"],["Purple","7B3FA8"],["Lavender","B08CCB"],["Pink","EFA3C4"],["Clear","F4F6F8",true]];
+let st={},prefs={filaments:[],mine:true,layout:"rows"},page="home",set=null,ticked=new Set(),to={},err="",lastJob=0,wasBusy=false,backTo="home",closed=false,drawn="";
+let find={q:"",theme:"",size:"100-0",sort:"match",packs:false},shelf=null,shelfAsk=0,opened=new Set(),listOpen=true;
+
+function h(tag,props,...kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k==="style")e.style.cssText=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k in e&&k!=="list"&&!k.includes("-"))e[k]=v;else e.setAttribute(k,v===true?"":v)}
+ for(const c of kids.flat(9))if(c!=null&&c!==false)e.append(c);return e}
+const num=n=>Number(n).toLocaleString("en-US");
+const many=(n,one,more)=>num(n)+" "+(n===1?one:more||one+"s");
+const dot=(rgb,trans)=>h("span",{class:"dot"+(trans?" clear":""),style:"background-color:#"+rgb,"aria-hidden":"true"});
+const link=(url,text)=>h("a",{href:url,target:"_blank",rel:"noopener noreferrer"},text);
+const kg=g=>g>=1000?(g/1000).toFixed(1)+" kg":Math.ceil(g)+" g";
+async function api(path,body){const o={headers:{"X-Key":KEY}};if(body!==undefined){o.method="POST";o.body=JSON.stringify(body)}
+ let r;try{r=await fetch(path,o)}catch(e){throw new Error("The app is not answering. Close this window and start LegoSetPrinter.exe again.")}
+ const j=await r.json().catch(()=>({error:"The app gave an answer that could not be read. Try again."}));if(j&&j.error&&path!=="/api/status")throw new Error(j.error);return j}
+function pic(url,alt){if(!url)return h("span",{class:"soft small",style:"display:grid;place-items:center;height:100%"},"No picture");return h("img",{src:url,alt:alt||"",loading:"lazy",onerror:e=>e.target.replaceWith(h("span",{class:"soft small",style:"display:grid;place-items:center;height:100%"},"No picture"))})}
+function go(p,keep){page=p;if(!keep)err="";draw();window.scrollTo(0,0);$("#main").focus({preventScroll:true})}
+function fail(e){err=e.message||String(e);draw();window.scrollTo(0,0)}
+const errBox=()=>err&&h("div",{class:"err",role:"alert"},h("p",{},err));
+
+function draw(){
+ const m=$("#main"),f=$("#foot");f.hidden=true;f.replaceChildren();
+ let v=closed?"closed":st.busy?"job":!st.ready&&page!=="help"?"first":page;
+ drawn=v;
+ for(const b of $("#nav").children){if(b.dataset.go===page&&v===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");b.disabled=!!st.busy||closed||(!st.ready&&b.dataset.go!=="help")}
+ $("#home").disabled=!!st.busy||closed;
+ m.replaceChildren(h("div",{class:"stack"},({closed:vClosed,job:vJob,first:vFirst,home:vHome,colors:vColors,set:vSet,result:vResult,help:vHelp})[v]()));
+}
+const vClosed=()=>h("div",{class:"job"},h("h1",{},"The app was closed"),h("p",{},"Close this window and double-click LegoSetPrinter.exe to start it again. Your finished print files are still in your Documents folder."));
+const vFirst=()=>h("div",{class:"job"},h("h1",{},"The brick data is missing"),errBox(),h("p",{style:"margin-top:16px"},"The app needs the set lists and 3D brick shapes once, about 160 MB. After that it only uses the internet for pictures."),h("button",{class:"go",onclick:()=>api("/api/update",{}).then(poll,fail)},"Download brick data"));
+function vJob(){const t={data:st.ready?"Updating the brick data":"Getting the brick data",make:"Making your print files",test:"Making the test bricks"}[st.busy];
+ return h("div",{class:"job"},h("h1",{},t),h("div",{class:"meter",id:"meter",role:"progressbar","aria-label":t},h("i")),h("p",{id:"jobtext","aria-live":"off"}),
+ st.busy==="data"&&!st.ready&&h("p",{class:"soft"},"This only happens the first time. The set lists come from Rebrickable and the 3D brick shapes from the LDraw library."),
+ st.busy==="make"&&h("p",{class:"soft"},"A big set can take a few minutes the first time. Finished bricks are remembered, so next time is faster."),
+ h("button",{onclick:e=>{e.target.disabled=true;api("/api/cancel",{}).catch(fail)}},"Cancel"))}
+function meter(){const m=$("#meter");if(!m)return;const wait=!st.total;m.classList.toggle("wait",wait);const p=wait?0:Math.min(100,st.done/st.total*100);m.firstChild.style.width=wait?"":p+"%";if(!wait)m.setAttribute("aria-valuenow",Math.round(p));else m.removeAttribute("aria-valuenow");
+ let s=st.text||"Starting";if(!wait)s+=st.busy==="data"?": "+Math.round(st.done/1048576)+" of "+Math.round(st.total/1048576)+" MB":": "+num(st.done)+" of "+num(st.total);$("#jobtext").textContent=s}
+
+// ---- choosing a set
+function vHome(){
+ const box=h("input",{type:"search",value:find.q,placeholder:"75192 or Porsche","aria-label":"Set number or name",autocomplete:"off",spellcheck:false});
+ const sel=(label,key,opts)=>h("label",{},label,h("select",{onchange:e=>{find[key]=e.target.value;loadShelf()}},opts.map(([v,t])=>h("option",{value:v,selected:find[key]===v},t))));
+ const out=[h("section",{},h("h1",{},"Which set do you want to print?"),
+  h("form",{class:"search",onsubmit:e=>{e.preventDefault();search(box.value)}},box,h("button",{class:"go"},"Find set"))),errBox(),
+  h("section",{class:"mine"},h("b",{},"Your filament"),prefs.filaments.map(f=>h("span",{class:"c"},dot(f.rgb,f.trans),f.name)),!prefs.filaments.length&&h("span",{class:"soft"},"None chosen yet"),h("button",{class:"plain",onclick:()=>go("colors")},"Change")),
+  h("section",{class:"filters"},
+   sel("Show first","sort",[["match","Best color match"],["new","Newest"],["big","Most bricks"],["small","Fewest bricks"]]),
+   sel("Theme","theme",[["","All themes"],...((shelf&&shelf.themes)||(find.theme?[find.theme]:[])).map(t=>[t,t])]),
+   sel("Size","size",[["1-0","Any size"],["1-99","Under 100 bricks"],["100-0","100 bricks or more"],["100-299","100 to 299"],["300-999","300 to 999"],["1000-0","1,000 or more"]]),
+   h("label",{class:"check"},h("input",{type:"checkbox",checked:find.packs,onchange:e=>{find.packs=e.target.checked;loadShelf()}}),"Also show loose-brick packs and extras")),
+  h("section",{id:"shelf"})];
+ queueMicrotask(()=>{if(shelf)showShelf();else loadShelf()});return out}
+async function search(q){q=q.trim();find.q=q;err="";if(/^#?[0-9][0-9A-Za-z.]*(-\d+)?$/.test(q)){if(await openSet(q,true))return}
+ loadShelf(true)}
+async function loadShelf(full){const me=++shelfAsk;if(full===true&&find.q)find.size="1-0"; // a search looks at every size
+ const[lo,hi]=find.size.split("-"),p=new URLSearchParams({q:find.q,theme:find.theme,sort:find.sort,packs:find.packs?1:0,min:lo,max:hi});
+ try{const r=await api("/api/sets?"+p);if(me!==shelfAsk)return;const first=!shelf;r.params=p;r.sets=r.sets||[];shelf=r;if(r.total)err="";if(drawn==="home"){if(full===true||first)draw();else showShelf()}}catch(e){if(me===shelfAsk)fail(e)}}
+function showShelf(){const s=$("#shelf");if(!s||!shelf)return;const what=find.q?" for “"+find.q+"”":"";
+ s.replaceChildren(...[h("div",{class:"row",style:"margin-bottom:18px"},h("h2",{},shelf.total?many(shelf.total,"set")+what:"No sets found"+what),find.q&&h("button",{class:"plain",onclick:()=>{find.q="";find.size="100-0";err="";shelf=null;draw()}},"Show all sets")),
+  !shelf.total&&h("p",{},"Check the spelling, choose another theme or size, or type the number from the box."),
+  h("div",{class:"sets"},shelf.sets.map(card)),
+  shelf.sets.length<shelf.total&&h("div",{style:"margin-top:32px"},h("button",{onclick:async e=>{e.target.disabled=true;const cur=shelf;try{const p=new URLSearchParams(cur.params);p.set("from",cur.sets.length);const r=await api("/api/sets?"+p);if(cur===shelf){cur.sets.push(...(r.sets||[]));const y=scrollY;showShelf();scrollTo(0,y)}}catch(x){fail(x)}}},"Show more sets"))].filter(Boolean))}
+const bar=l=>h("span",{class:"bar"},(l||[]).map(b=>h("i",{style:"background:#"+b.rgb+";flex:"+b.n+" 0 0"})));
+const card=s=>h("button",{class:"set",onclick:()=>openSet(s.num)},h("span",{class:"pic"},pic(s.img)),h("b",{},s.name),h("span",{class:"soft small",style:"display:block;margin-bottom:7px"},s.number+", "+s.year+", "+many(s.bricks,"brick")),
+ h("span",{class:"bars",title:"Top: the real colors. Bottom: the same bricks in your colors."},bar(s.bar),s.mine&&bar(s.mine)),h("span",{class:"small pct"},s.match+"% in your colors"));
+async function openSet(q,quiet){const b=$(".search .go");if(b){b.disabled=true;b.textContent="Finding…"}document.body.style.cursor="progress";
+ try{const s=await api("/api/set?q="+encodeURIComponent(q));set=s;ticked=new Set(s.rows.filter(r=>r.state==="ok").map(r=>r.key));suggest();opened.clear();go("set");return true}
+ catch(e){err=e.message;if(!quiet)fail(e);return false}finally{document.body.style.cursor="";if(b){b.disabled=false;b.textContent="Find set"}}}
+
+// ---- one set
+function suggest(){to={};for(const c of set.colors||[])to[c.id]=prefs.mine?c.to:-1}
+const inColor=id=>{const f=prefs.filaments[to[id]];return f?f:null};
+function vSet(){const s=set;if(!s){page="home";return vHome()}
+ const swaps=(s.colors||[]).map(c=>h("div",{class:"swap"},dot(c.rgb,c.trans),h("span",{class:"n"},c.name,h("span",{class:"note"},many(c.qty,"brick"))),h("span",{"aria-hidden":"true",class:"soft"},"in"),h("span",{id:"sw"+c.id}),
+  h("select",{"aria-label":"Print "+c.name+" in",onchange:e=>{to[c.id]=+e.target.value;paint()}},h("option",{value:-1,selected:to[c.id]<0},"Original color"),prefs.filaments.map((f,i)=>h("option",{value:i,selected:to[c.id]===i},f.name)))));
+ const preset=v=>{if(v==="mine"||v==="real"){const mine=v==="mine";if(mine!==prefs.mine){prefs.mine=mine;savePrefs()}suggest()}else for(const c of s.colors)to[c.id]=+v;draw()};
+ const gone=s.rows.filter(r=>r.state==="missing");
+ const lay=(v,t,d)=>h("label",{},h("input",{type:"radio",name:"lay",checked:prefs.layout===v,onchange:()=>{prefs.layout=v;savePrefs()}}),h("span",{},h("b",{},t),h("span",{class:"small soft"},d)));
+ const out=[h("button",{class:"plain",onclick:()=>go("home")},"Back to all sets"),errBox(),
+ h("section",{class:"hero"},h("div",{class:"pic"},pic(s.img,"Picture of "+s.name)),h("div",{},h("h1",{},s.name),h("p",{style:"margin-top:12px"},"Set "+s.number+" from "+s.year+". "+many(s.bricks,"brick")+" and "+many(s.spares,"spare")+"."),
+  s.minifigs>0&&h("p",{class:"soft"},many(s.minifigs,"minifigure")+" left out."),s.subSets&&s.subSets.length>0&&h("p",{class:"soft"},"Includes the bricks of "+s.subSets.join(", ")+"."),
+  h("p",{},link(s.guide,"Open the official LEGO building instructions")))),
+ gone.length>0&&h("section",{class:"warn"},h("h3",{},"No 3D shape found for "+many(gone.reduce((a,r)=>a+r.qty+r.spare,0),"brick")),h("ul",{},gone.map(r=>h("li",{},(r.qty+r.spare)+" × "+r.name+" ("+r.part+"), "+r.color+(r.reason?". "+r.reason:""))))),
+ h("section",{class:"panel"},h("h2",{},"Colors"),h("div",{class:"choice",style:"margin-bottom:18px;align-items:center"},h("button",{onclick:()=>preset("mine"),disabled:!prefs.filaments.length},"Closest of my colors"),h("button",{onclick:()=>preset("real")},"Original colors"),
+   prefs.filaments.length>0&&h("select",{"aria-label":"Print everything in one color",onchange:e=>e.target.value!==""&&preset(e.target.value)},h("option",{value:""},"All in one color…"),prefs.filaments.map((f,i)=>h("option",{value:i},"All "+f.name))),h("button",{class:"plain",onclick:()=>go("colors")},"Edit my colors")),h("div",{class:"swaps"},swaps),
+   s.rows.some(r=>(r.pieces||[]).some(p=>p.tpu))&&h("label",{class:"check",style:"margin-top:14px"},h("input",{type:"checkbox",checked:prefs.hard,onchange:e=>{prefs.hard=e.target.checked;savePrefs();paint()}}),h("span",{},"I don't have TPU filament. Print the rubber parts in normal PLA.",h("span",{class:"note"},"They will be hard instead of soft, so tires grip less and rubber bands will not stretch.")))),
+ h("section",{class:"panel"},h("h2",{},"Plate layout"),h("div",{class:"choice"},lay("rows","Neat rows","Straight rows with equal bricks together. Can need a few more plates."),lay("full","As full as possible","Fewest plates. Bricks are turned and mixed to fit."))),
+ h("section",{class:"panel"},h("div",{class:"row",style:"justify-content:space-between;margin-bottom:12px"},h("h2",{},"Bricks"),h("div",{},h("button",{class:"plain",onclick:()=>{s.rows.forEach(r=>r.pieces&&r.state==="ok"&&ticked.add(r.key));draw()}},"Tick all"),h("button",{class:"plain",onclick:()=>{ticked.clear();draw()}},"Untick all"))),brickTable())];
+ const f=$("#foot");f.hidden=false;f.append(h("div",{},h("span",{id:"sum"}),h("button",{class:"go",id:"make",onclick:make},"Make print files")));queueMicrotask(paint);return out}
+function brickTable(){const t=h("tbody");let g=null;const rows=set.rows;
+ rows.forEach((r,i)=>{if(!i||rows[i-1].colorId!==r.colorId){g=[];const mine=g;for(let j=i;j<rows.length&&rows[j].colorId===r.colorId;j++)mine.push(rows[j]);const can=mine.filter(x=>x.pieces);
+   t.append(h("tr",{class:"group"},h("td",{colSpan:4},h("label",{},h("input",{type:"checkbox","data-g":r.colorId,disabled:!can.length,onchange:e=>{can.forEach(x=>e.target.checked?ticked.add(x.key):ticked.delete(x.key));paint()}}),dot(r.rgb),h("span",{},r.color,h("span",{class:"soft",style:"font-weight:400","data-in":r.colorId}))))))}
+  t.append(h("tr",{class:r.pieces?"":"off"},h("td",{class:"t"},h("input",{type:"checkbox","aria-label":r.name+", "+r.color,"data-k":r.key,disabled:!r.pieces,onchange:e=>{e.target.checked?ticked.add(r.key):ticked.delete(r.key);paint()}})),h("td",{class:"i"},r.img?h("img",{src:r.img,alt:"",loading:"lazy",onerror:e=>e.target.remove()}):null),
+   h("td",{},h("div",{},r.name,r.tpu&&h("span",{class:"tag"},"Needs TPU filament"),h("span",{class:"note"},"Part "+r.part),r.reason&&h("span",{class:"note",style:"color:var(--bad)"},r.state==="missing"?"No 3D shape. "+r.reason:r.pieces?"Unticked: "+r.reason.toLowerCase()+". Tick it if you want it anyway.":"Left out: "+r.reason.toLowerCase()),(r.notes||[]).map(n=>h("span",{class:"note"},n)))),
+   h("td",{class:"q"},h("b",{},r.qty+" ×"),r.spare>0&&h("span",{class:"note"},"+ "+r.spare+" spare"))))});
+ return h("table",{},t)}
+function paint(){if(!set||page!=="set")return;for(const e of document.querySelectorAll("[data-k]"))e.checked=ticked.has(e.dataset.k);
+ for(const e of document.querySelectorAll("[data-g]")){const l=set.rows.filter(r=>r.colorId==e.dataset.g&&r.pieces),n=l.filter(r=>ticked.has(r.key)).length;e.checked=n>0&&n===l.length;e.indeterminate=n>0&&n<l.length}
+ for(const e of document.querySelectorAll("[data-in]")){const f=inColor(e.dataset.in);e.textContent=f?", printed in "+f.name:""}
+ for(const c of set.colors||[]){const f=inColor(c.id),x=$("#sw"+c.id);if(x)x.replaceChildren(f?dot(f.rgb,f.trans):dot(c.rgb,c.trans))}
+ let n=0,p=0;const use=new Set;for(const r of set.rows)if(ticked.has(r.key)&&r.pieces){n+=r.qty+r.spare;for(const q of r.pieces){p+=q.qty*(r.qty+r.spare);const f=inColor(q.color);use.add((f?"m"+to[q.color]:"r"+q.color)+(q.tpu&&!prefs.hard))}}
+ $("#sum").replaceChildren(h("b",{},many(n,"brick")+" ticked"),h("span",{class:"soft",style:"display:block"},n?"In "+many(use.size,"filament"):"Tick at least one brick"));$("#make").disabled=!n}
+async function make(){$("#make").disabled=true;err="";backTo="set";try{await api("/api/make",{Set:set.num,Keys:[...ticked],Colors:to,Layout:prefs.layout,Hard:!!prefs.hard});await poll()}catch(e){fail(e)}}
+async function update(){err="";backTo="home";try{await api("/api/update",{});await poll()}catch(e){fail(e)}}
+async function test(){err="";backTo=page;try{await api("/api/test",{});await poll()}catch(e){fail(e)}}
+
+// ---- finished plates
+function vResult(){const r=st.result;if(!r){page="home";return vHome()}
+ const isTest=r.title==="Test bricks",need=new Map;for(const p of r.plates||[]){const k=p.color+p.tpu,n=need.get(k)||{...p,grams:0,plates:0};n.grams+=p.grams;n.plates++;need.set(k,n)}
+ const n=(r.plates||[]).length;
+ const list=(title,text,l,open)=>l&&l.length?h("details",{open},h("summary",{},title+" ("+num(l.reduce((a,x)=>a+x.qty,0))+")"),h("p",{class:"soft"},text),h("ul",{},l.map(x=>h("li",{},x.qty+" × "+x.brick+(x.text&&open?": "+x.text:""))))):null;
+ return[set&&!isTest?h("button",{class:"plain",onclick:()=>go("set")},"Back to "+set.name):h("button",{class:"plain",onclick:()=>go("home")},"Back to all sets"),errBox(),
+ h("section",{},h("h1",{},n?(isTest?"Your test bricks are ready":many(n,"plate")+" ready to print"):"No print files were made"),n>0&&h("p",{style:"margin-top:12px"},isTest?"Two 2×4 bricks on one plate. Print them in any color, then press them together.":many(r.bricks,"piece")+" from "+r.title+", spares included. Bricks that come pre-assembled are counted as separate pieces. Print one plate at a time."),n>0&&h("div",{class:"row"},h("button",{onclick:()=>api("/api/open",{}).catch(fail)},"Open the folder"),h("span",{class:"small soft",style:"overflow-wrap:anywhere"},r.folder))),
+ n>0&&!st.bambu&&h("section",{class:"warn"},h("h3",{},"Bambu Studio was not found on this PC"),h("p",{},"You need this free program to print. ",link("https://bambulab.com/en/download/studio","Download Bambu Studio"),", install it, then come back here.")),
+ list("Could not be made","These bricks are not in the print files.",r.failed,true),list("Too big for your printer","These bricks do not fit on the 330 × 320 mm plate and are not in the print files.",r.tooBig,true),
+ n>0&&!isTest&&h("section",{class:"panel"},h("h2",{},"Filament you need"),h("ul",{class:"need"},[...need.values()].map(x=>h("li",{},dot(x.rgb,x.trans),h("span",{},h("b",{},x.color+(x.tpu?" TPU":" PLA")),h("span",{class:"note"},many(x.plates,"plate")+", up to "+kg(x.grams))))))),
+ n>0&&h("section",{},h("div",{class:"plates"},r.plates.map((p,i)=>{const src="/api/plate?job="+st.job+"&i="+i+"&k="+KEY,name=p.color+(p.tpu?" TPU":"")+(p.of>1?", plate "+p.no+" of "+p.of:"");
+  return h("article",{class:"plate"},h("button",{class:"view","aria-label":"Enlarge "+name,onclick:()=>big(src,name)},h("img",{src,alt:"",loading:"lazy"})),h("h3",{},dot(p.rgb,p.trans),name),h("span",{class:"soft"},many(p.bricks,"brick")+", up to "+kg(p.grams)),h("button",{class:"open",onclick:e=>openPlate(p.file,e.target)},opened.has(p.file)?"✓ Opened. Open again":"Open in Bambu Studio"))}))),
+ h("section",{},list("Bricks to look at first","The official drawing of these bricks has gaps that the app had to close. Check them in Bambu Studio before printing.",r.check),list("Bricks printed with supports","Parts of these hang in the air. The files already switch on supports for them. Snap the supports off after printing.",r.support),list("Bricks that stand on a small foot","If one comes loose while printing, turn on “Brim” in Bambu Studio for that plate.",r.brim)),
+ n>0&&h("section",{class:"panel"},h("h2",{},"Print a plate"),firstPrint(),h("button",{class:"plain",onclick:()=>go("help")},"More help"))]}
+function big(src,name){const d=$("#dlg");d.className="big";d.replaceChildren(h("img",{src,alt:name}),h("div",{class:"row",style:"justify-content:space-between;margin-top:10px"},h("b",{},name),h("button",{onclick:()=>d.close()},"Close")));d.showModal()}
+async function openPlate(file,b){b.disabled=true;try{const r=await api("/api/open?file="+encodeURIComponent(file),{});if(r&&r.nobambu){const d=$("#dlg");d.className="";d.replaceChildren(h("h2",{},"Bambu Studio is not installed"),h("p",{style:"margin-top:12px"},"It is the free program that sends the plate to your printer. Download and install it, then press the button again."),h("div",{class:"row"},link(r.nobambu,"Download Bambu Studio"),h("button",{onclick:()=>d.close()},"Close")));d.showModal()}else{opened.add(file);b.textContent="✓ Opened. Open again"}}catch(e){fail(e)}b.disabled=false}
+
+// ---- my colors
+let saving=Promise.resolve();
+function savePrefs(){saving=saving.then(()=>api("/api/settings",prefs)).catch(fail);return saving}
+function vColors(){const have=n=>prefs.filaments.findIndex(f=>f.name.toLowerCase()===n.toLowerCase());
+ const change=()=>{shelf=null;const s=set;savePrefs().then(async()=>{if(!s)return;try{const x=await api("/api/set?q="+encodeURIComponent(s.num));if(set===s){set=x;suggest()}}catch(e){}});draw()};
+ const name=h("input",{type:"text",maxLength:24,placeholder:"For example Mint","aria-label":"Name of the color"}),rgb=h("input",{type:"color",value:"#5ec2a0","aria-label":"Color"});
+ return[h("section",{},h("h1",{},"Which filament do you have?"),h("p",{style:"margin-top:12px"},"Tick your rolls. The app finds sets that fit these colors, and swaps other colors for the closest one you have.")),errBox(),
+ h("section",{class:"rolls"},ROLLS.map(([n,c,t])=>h("button",{class:"roll","aria-pressed":have(n)>=0?"true":"false",onclick:()=>{const i=have(n);if(i>=0)prefs.filaments.splice(i,1);else prefs.filaments.push({name:n,rgb:c,trans:!!t});change()}},dot(c,t),n))),
+ h("section",{class:"panel"},h("h2",{},"Your rolls"),prefs.filaments.length?h("p",{},"Click a color to make it look like your real roll."):h("p",{},"No rolls yet. Tick some above."),
+  h("div",{class:"swaps"},prefs.filaments.map((f,i)=>h("div",{class:"swap"},h("input",{type:"color",value:"#"+f.rgb,"aria-label":"Color of "+f.name,onchange:e=>{f.rgb=e.target.value.slice(1).toUpperCase();change()}}),h("span",{class:"n"},f.name),h("button",{class:"plain","aria-label":"Remove "+f.name,onclick:()=>{prefs.filaments.splice(i,1);change()}},"Remove")))),
+  h("form",{class:"row",style:"margin-top:20px",onsubmit:e=>{e.preventDefault();const n=name.value.trim();if(!n){name.focus();return}const f={name:n,rgb:rgb.value.slice(1).toUpperCase(),trans:false},i=have(n);if(i>=0)prefs.filaments[i]=f;else prefs.filaments.push(f);change()}},h("b",{},"Add another color"),rgb,name,h("button",{},"Add"))),
+ h("button",{class:"go",onclick:()=>go(set?"set":"home")},set?"Back to "+set.name:"Show sets in my colors")]}
+
+// ---- help
+const firstPrint=()=>h("ol",{},[
+ "Press “Open in Bambu Studio”. A note that the file is “not from Bambu Lab” is normal. You can close it.",
+ "At the top left, choose the printer “Bambu Lab A2L” with the 0.4 mm nozzle.",
+ "Choose the filament you loaded, for example “Bambu PLA Basic”, in the color shown for the plate.",
+ "Under “Process”, choose “0.20mm Standard”. Leave the other settings alone.",
+ "Press “Slice plate” and look at the plate. All bricks should lie flat with the studs up.",
+ "Press “Print plate”. Wait until the plate is cool before you take the bricks off."].map(t=>h("li",{},t)));
+const vHelp=()=>h("div",{class:"help"},h("h1",{},"Help"),errBox(),
+ h("h2",{},"Your first print"),h("p",{},"Start with the test bricks. They take little plastic and show if your bricks will click together."),firstPrint(),
+ h("h2",{},"If the test bricks are too tight or too loose"),h("p",{},"You fix this with one setting in Bambu Studio. Never change the scale, because then bricks of different sizes stop fitting together."),
+ h("ol",{},["Open the test plate in Bambu Studio.","Under “Process”, stay on “Global” and turn on “Advanced”.","Open the “Quality” tab and find “X-Y contour compensation” under “Precision”. It starts at 0.","Too tight: type -0.05. Still too tight: type -0.1. The minus sign makes bricks a tiny bit thinner.","Too loose: type 0.05.","Print the test bricks again. When they fit, use the same number for every plate."].map(t=>h("li",{},t))),
+ h("h2",{},"Good settings to start with"),h("ul",{},["Layer height: 0.20 mm. Use 0.12 mm if you want smoother bricks and can wait longer.","Filament: PLA is the easiest.","Supports: leave “Enable support” off. The files switch it on by themselves for the few bricks that need it.","Scale: always 100%."].map(t=>h("li",{},t))),
+ h("h2",{},"If Bambu Studio says “floating regions”"),h("p",{},"A small part of that brick hangs in the air. Click the link in the message to select the brick, then tick “Enable support” for it and slice again. For a tiny spot you can also just print it."),
+ h("h2",{},"Rubber parts"),h("p",{},"Tires and rubber bands need soft TPU filament and get their own plates. Load TPU from the spool holder on the outside, not through the AMS, unless the roll says “TPU for AMS”. No TPU? Tick “I don't have TPU filament” on the page of the set, and they are printed in PLA. They will be hard."),
+ h("h2",{},"Colors you don't have"),h("p",{},"The app swaps a color for the closest one under “My colors”. You can change every swap on the page of the set. See-through bricks only stay see-through if you print them in clear filament."),
+ h("h2",{},"What is left out"),h("p",{},"Minifigures are not printed. Stickers, cloth, string, metal and electronics are unticked. If the app cannot find the 3D shape of a brick, it is listed at the top of the page of the set."),
+ h("h2",{},"Brick data"),h("p",{},st.updated?"Your data is from "+st.updated+". Update it if a brand new set is missing.":"Update it if a brand new set is missing."),h("button",{disabled:!!st.busy,onclick:update},"Update data"),
+ h("p",{class:"small soft",style:"margin-top:36px"},"Set lists and pictures: ",link("https://rebrickable.com","Rebrickable"),". Brick shapes: ",link("https://www.ldraw.org","LDraw.org Parts Library"),", CC BY 4.0. LEGO is a trademark of the LEGO Group, which does not sponsor or endorse this app. For your own use only."));
+
+// ---- talking to the program
+let timer=0,misses=0;
+async function poll(){clearTimeout(timer);if(closed)return;try{const s=await api("/api/status");misses=0;const was=st;st=s;
+  if(s.busy){wasBusy=true;if(was.busy!==s.busy||was.job!==s.job||drawn!=="job")draw();meter()}
+  else if(wasBusy||s.job!==lastJob||drawn===""){wasBusy=false;const kind=was.busy;lastJob=s.job;err=s.error||"";if(kind==="data"||!was.ready){shelf=null;if(kind==="data")set=null}
+   if(s.result&&!err){opened.clear();go("result",true)}else if(kind==="data")go("home",true);else go(kind?backTo:page,true)}
+  else if(was.bambu!==s.bambu&&drawn==="result")draw();
+ }catch(e){if(++misses>4){closed=true;draw();return}}
+ timer=setTimeout(poll,st.busy?400:4000)}
+async function alive(){for(;;){try{const r=await fetch("/api/alive",{headers:{"X-Key":KEY}});const rd=r.body.getReader();while(!(await rd.read()).done);}catch(e){}
+ try{await api("/api/ping")}catch(e){closed=true;draw();return}await new Promise(r=>setTimeout(r,500))}}
+$("#home").onclick=()=>go("home");
+$("#nav").onclick=e=>{const p=e.target.dataset.go;if(!p)return;if(p==="test")test();else if(p==="update")update();else go(p)};
+$("#dlg").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+addEventListener("focus",()=>{if(!st.busy)poll()});
+alive();api("/api/settings").then(s=>{s.filaments=s.filaments||[];prefs=s},()=>{}).then(poll);
+</script>
+</body>
+</html>
